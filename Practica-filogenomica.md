@@ -121,7 +121,7 @@ Esto generará archivos ensamblados en la carpeta `02_assemblies`. Examina el re
 
 ### **2.3 Extracción de genes de interés**
 
-Usamos **Captus extract** para recuperar 30 genes de interés usando las secuencias de referencia en `CTloci.faa`:
+Usamos **Captus extract** para recuperar 30 genes de interés usando 30 secuencias de referencia que puedes encontrar en el archivo [CTloci.faa](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/CTloci.faa). Baja el archivo y guárdalo en tu carpeta de trabajo.
 
 ```bash
 captus extract -a 02_assemblies -n CTgenes.faa
@@ -158,7 +158,7 @@ cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
 
 ### **Obtener árboles de genes
 
-Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que el proceso implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos) puede automatizar el proceso mediante un `loop` que está implementado en este [script]() (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
+Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que el proceso implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos) puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
 
 - Contenido del script:
 ```bash
@@ -217,71 +217,57 @@ make
 
 ### **Obtener árbol de especies con **`Astral-pro 3`
 
-A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos un archivo que contenga los árboles génicos en formato Newick, obtenidos con IQ-TREE 2 y una tabla de correspondencia genes ↔ especies guardada en un archivo  en un archivo de texto llamado `mapping.txt` (mira un ejemplo de este archivo [aquí]()). 
+A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos dos archivos de entrada:
+1. Archivo que contenga todos los árboles génicos en formato Newick, obtenidos con IQ-TREE 2.
+2. Tabla de correspondencia genes ↔ especies guardada en un archivo  en un archivo de texto llamado `mapping.txt` (mira un ejemplo de este archivo [aquí](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/mapping.txt)). Realice el proceso ejecutando este este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_astral-pro3.sh) (bájelo y guárdelo con el nombre `run_astral-pro3.sh` en la carpeta de trabajo):
 
+- Contenido del script:
+```bash
+#!/bin/bash
 
+# Directorio donde están los archivos de árboles generados con IQ-TREE
+INPUT_DIR="05_trees/"
+OUTPUT_DIR="06_species_tree"
+
+# Verifica si la carpeta de salida existe, si no, la crea
+if [[ ! -d "$OUTPUT_DIR" ]]; then
+    echo "Creando directorio de salida: $OUTPUT_DIR"
+    mkdir -p "$OUTPUT_DIR"
+fi
+
+# Archivo donde se concatenarán los árboles génicos
+GENE_TREES_FILE="$OUTPUT_DIR/gene_trees.tre"
+
+# Vacía el archivo antes de empezar (si ya existe)
+> "$GENE_TREES_FILE"
+
+# Recorre los archivos .treefile en el directorio de IQ-TREE y los concatena
+for TREE_FILE in "$INPUT_DIR"*.treefile; do
+    if [[ -f "$TREE_FILE" ]]; then
+        cat "$TREE_FILE" >> "$GENE_TREES_FILE"
+        echo "" >> "$GENE_TREES_FILE"  # Asegura un salto de línea entre árboles
+    fi
+done
+
+echo "Árboles génicos concatenados en $GENE_TREES_FILE"
+
+# Ejecuta ASTRAL-Pro 3 en C++ para inferir el árbol de especies
+./astral-pro3 -i "$GENE_TREES_FILE" -o "$OUTPUT_DIR/species_tree.tre" -a mapping.txt -u 3
+
+echo "Análisis completado. Árbol de especies guardado en $OUTPUT_DIR/species_tree.tre"
+```
+
+Una vez tengas el script guardado en la carpeta de trabajo ejecútalo en la terminal con el comando:
 ```bash
 bash run_astral-pro3.sh
 ```
 
-**Ejemplo del script **``**:**
-
-```bash
-#!/bin/bash
-
-INPUT_DIR="./gene_trees/"
-OUTPUT_DIR="./species_tree/"
-mkdir -p "$OUTPUT_DIR"
-
-GENE_TREES_FILE="$OUTPUT_DIR/gene_trees.tre"
-
-cat "$INPUT_DIR"/*.treefile > "$GENE_TREES_FILE"
-
-astral-pro3 -i "$GENE_TREES_FILE" -o "$OUTPUT_DIR/species_tree.tre" -u 3
-
-echo "Árbol de especies generado en $OUTPUT_DIR/species_tree.tre"
-```
-
 ---
 
-## **5️⃣ Visualización del árbol con soporte basado en frecuencia de cuartetos**
+## **5️⃣ Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
 
-Usaremos **FigTree** o **ETE Toolkit** en Python.
+Visualiza los árboles de genes y el árbol de especie inferidos utilizando **FigTree** y examina los valores de soporte en el archivo `freqQuad.csv`.
 
-### **Visualización con ETE Toolkit (Python)**
 
-```python
-from ete3 import Tree, TreeStyle, NodeStyle
 
-# Cargar árbol
-tree = Tree("./species_tree/species_tree.tre", format=1)
 
-# Cargar valores de soporte desde freqQuad.csv
-support_values = {}
-with open("./species_tree/freqQuad.csv", "r") as f:
-    next(f)
-    for line in f:
-        data = line.strip().split(",")
-        node_id, support = data[0], float(data[1])
-        support_values[node_id] = support
-
-# Asignar soporte a los nodos
-for node in tree.traverse():
-    if node.name in support_values:
-        node.support = support_values[node.name]
-
-# Visualizar árbol
-tree.show()
-```
-
----
-
-## **Conclusión**
-
-✅ Descargar datos de **SRA**\
-✅ Procesar secuencias con **Captus**\
-✅ Inferir árboles de genes con **IQ-TREE**\
-✅ Construir un árbol de especies con **ASTRAL-Pro 3**\
-✅ Obtener soporte de nodos con **frecuencia de cuartetos**
-
-🔬 **¡Análisis filogenómico completo basado en captura de secuencias! 🚀**
