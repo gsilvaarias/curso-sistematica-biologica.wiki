@@ -171,7 +171,7 @@ Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de i
 #!/bin/bash
 
 # Directorio base donde están los archivos fasta con los alineamientos
-INPUT_DIR="04_alignments/03_trimmed/01_unfiltered_w_refs/01_coding_NUC/02_NT/"
+INPUT_DIR="04_alignments/03_trimmed/04_unfiltered/01_coding_NUC/02_NT/"
 # Directorio base donde quedan los archivos de salida de iqtree
 OUTPUT_DIR="05_trees/"
 
