@@ -73,17 +73,17 @@ SRR87654321    Muestra_B
              # Renombrar los archivos según accesiones.txt
              mv "${ACC}_1.fastq.gz" "${NEW_NAME}_R1.fq.gz"
              mv "${ACC}_2.fastq.gz" "${NEW_NAME}_R2.fq.gz"
-             echo "✅ Archivos renombrados: ${NEW_NAME}_R1.fq.gz y ${NEW_NAME}_R2.fq.gz"
-         else
-             echo "⚠️ Advertencia: No se encontraron archivos para $ACC"
-         fi
+             echo "Archivos renombrados: ${NEW_NAME}_R1.fq.gz y ${NEW_NAME}_R2.fq.gz"
+     else
+             echo "Advertencia: No se encontraron archivos para $ACC"
+     fi
      done < ../accesiones.txt  # Leer el archivo desde el directorio padre
 
-     echo "🚀 Descarga y renombrado completados."
+     echo "Descarga y renombrado completados."
 
      ```
 
-Esto generará archivos `.fastq.gz` para cada accesión descargada.
+Esto generará archivos `.fq.gz` para cada accesión descargada con los nomnres apropiados para Captus y los IDs originales del estudio.
 
 ---
 
@@ -127,7 +127,7 @@ Usamos **Captus extract** para recuperar 30 genes de interés usando las secuenc
 captus extract -a 02_assemblies -n CTgenes.faa
 ```
 
-Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los 30 locus de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `03_extractions`).
+Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los 30 locus de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
 
 
 ### **2.4 Alineamiento de genes**
@@ -138,7 +138,8 @@ Usamos **Captus align** para alinear las secuencias extraidas:
 captus align -e 03_extractions
 ```
 
-Esto generará alineamientos en la carpeta `04_alignments`.
+Esto generará alineamientos en la carpeta `04_alignments`. Examina el reporte del proceso de alineamiento abriendo en tu explorador el archivo `captus-align_report.html` (lo vas a encontrar dentro de la carpeta `04_alignments`).
+
 
 ---
 
@@ -146,28 +147,56 @@ Esto generará alineamientos en la carpeta `04_alignments`.
 
 Para cada uno de los 30 genes alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
 
-### **Ejecutar el script **``
+### Bajar el ejecutable de **IQ-TREE** de la página http://www.iqtree.org/#download
+
+Escoja la opción apropiada para su sistema operativo, descomprima el archivo obtenido y busque el archivo llamado `iqtree2` dentro de la carpeta bin. Para facilidad de ejecusión copie este archivo ejecutable en la carpeta de trabajo. Puede hacer todo desde la terminal así:
+
+```bash
+tar -xf iqtree-2.4.0-Linux-intel.tar.gz 
+cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
+```
+
+### **Obtener árboles de genes
+
+Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que el proceso implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos) puede automatizar el proceso mediante un `loop` que está implementado en este [script]() (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
+
+- Contenido del script:
+```bash
+#!/bin/bash
+
+# Directorio base donde están los archivos fasta con los alineamientos
+INPUT_DIR="04_alignments/03_trimmed/01_unfiltered_w_refs/01_coding_NUC/02_NT/"
+# Directorio base donde quedan los archivos de salida de iqtree
+OUTPUT_DIR="/Users/guta/filogenomica/trees/"
+
+# Verifica si la carpeta de salida existe, si no, la crea
+if [[ ! -d "$OUTPUT_DIR" ]]; then
+    echo "Creando directorio de salida: $OUTPUT_DIR"
+    mkdir -p "$OUTPUT_DIR"
+fi
+
+# Recorre todos los archivos dentro del directorio de alineamientos
+for FILE_PATH in "$INPUT_DIR"*.fna; do
+    FILE=$(basename "$FILE_PATH")  # Extrae solo el nombre del archivo
+    
+    echo "Procesando alineamiento en $FILE"
+    
+    # Ejecuta IQ-TREE en el archivo correspondiente
+    ./iqtree2 -s "$FILE_PATH" -B 1000 -pre "$OUTPUT_DIR${FILE%.fna}"  # Quita la extensión .fna para evitar duplicaciones
+    
+    echo "Análisis completado para $FILE"
+done
+
+echo "Todos los análisis han finalizado."
+
+```
 
 ```bash
 bash run_iqtree.sh
 ```
 
-**Ejemplo del script **``**:**
 
-```bash
-#!/bin/bash
 
-INPUT_DIR="./aligned_genes/"
-OUTPUT_DIR="./gene_trees/"
-mkdir -p "$OUTPUT_DIR"
-
-for FILE in "$INPUT_DIR"*.fasta; do
-    BASENAME=$(basename "$FILE" .fasta)
-    iqtree2 -s "$FILE" -m MFP -bb 1000 -nt AUTO -pre "$OUTPUT_DIR/$BASENAME"
-done
-
-echo "Inferencia de árboles de genes completada."
-```
 
 ---
 
