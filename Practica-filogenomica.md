@@ -167,7 +167,7 @@ Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de i
 # Directorio base donde están los archivos fasta con los alineamientos
 INPUT_DIR="04_alignments/03_trimmed/01_unfiltered_w_refs/01_coding_NUC/02_NT/"
 # Directorio base donde quedan los archivos de salida de iqtree
-OUTPUT_DIR="/Users/guta/filogenomica/trees/"
+OUTPUT_DIR="05_trees/"
 
 # Verifica si la carpeta de salida existe, si no, la crea
 if [[ ! -d "$OUTPUT_DIR" ]]; then
@@ -188,23 +188,37 @@ for FILE_PATH in "$INPUT_DIR"*.fna; do
 done
 
 echo "Todos los análisis han finalizado."
-
 ```
 
+Una vez tengas el script guardado en la carpeta de trabajo ejecútalo en la terminal con el comando:
 ```bash
 bash run_iqtree.sh
 ```
 
-
-
+Esto generará una nueva carpeta llamada `05_trees` con los archivos de salida del análisis filogenético para cada locus. Explore el contenido de los diferentes archivos de salida.
 
 ---
 
 ## **4️⃣ Inferencia del árbol de especies con ASTRAL-Pro 3**
 
-Usaremos **ASTRAL-Pro 3** para construir un **árbol de especies** con soporte basado en frecuencia de cuartetos.
+Usaremos `ASTRAL-Pro 3` para construir un **árbol de especies** con soporte basado en frecuencia de cuartetos.
 
-### **Ejecutar el script **``
+### **Bajar y compilar** `ASTER`
+
+[Accurate Species Tree EstimatoR (`ASTER`)](https://github.com/chaoszhang/ASTER) contiene una familia de algoritmos de optimización para la inferencia de árboles de especies que incluye `ASTRAL-Pro 3`.
+
+Para iniciar baje el archivo correspondiente para su sistema operativo, descomprima el archivo obtenido y siga las instrucciones indicadas [aquí](https://github.com/chaoszhang/ASTER?tab=readme-ov-file#installation). Puede hacer el proceso directamente desde la terminal ejecutando (uno a uno) los siguientes comandos:
+```bash
+wget https://github.com/chaoszhang/ASTER/archive/refs/heads/Linux.zip
+unzip ASTER-Linux.zip
+cd ASTER-Linux
+make
+```
+
+### **Obtener árbol de especies con **`Astral-pro 3`
+
+A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos un archivo que contenga los árboles génicos en formato Newick, obtenidos con IQ-TREE 2 y una tabla de correspondencia genes ↔ especies guardada en un archivo  en un archivo de texto llamado `mapping.txt` (mira un ejemplo de este archivo [aquí]()). 
+
 
 ```bash
 bash run_astral-pro3.sh
