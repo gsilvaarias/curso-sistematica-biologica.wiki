@@ -14,10 +14,12 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 
 ### **Pasos:**
 
-1. **Instalar SRA Toolkit** (si aún no está instalado):
+1. **Crear un ambiente con SRA Toolkit** y activarlo:
 
    ```bash
-   conda install -c bioconda sra-tools
+   conda create - sra-tools -c bioconda sra-tools
+
+   conda activate sra-tools
    ```
 
 2. **Configurar SRA Toolkit** (recomendado para acelerar la descarga):
@@ -30,15 +32,55 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 
 3. **Descargar los archivos FASTQ**
 
-   - Lista de accesiones disponibles en el BioProject PRJEB61272:
-     ```bash
-     esearch -db sra -query PRJEB61272 | efetch -format runinfo | cut -d ',' -f 1 | tail -n +2 | head -n 10 > accesiones.txt
-     ```
+   - Lista de accesiones seleccionadas en el BioProject PRJEB61272:
+     
+   Accede al sitio [Run Selector del NCBI](https://www.ncbi.nlm.nih.gov/Traces/study/?), ingreda el código de accesión del BioProject PRJEB61272 y en la tabla que aparece en la parte inferior de la página selecciona 6-10 accesiones y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+
+📌 Estructura esperada de accesiones.txt
+
+Debe contener dos columnas separadas por tabulación (\t):
+```
+SRR12345678    Muestra_A
+SRR87654321    Muestra_B
+```
+    Columna 1: Número de accesión de NCBI.
+    Columna 2: Nombre deseado para los archivos descargados.
+
+
    - Descarga las secuencias (elige entre 6-10 accesiones):
      ```bash
-     for ACC in $(cat accesiones.txt); do
-         fastq-dump --split-files --gzip $ACC
-     done
+     #!/bin/bash
+
+# Verifica si el archivo accesiones.txt existe
+if [[ ! -f "accesiones.txt" ]]; then
+    echo "Error: No se encontró accesiones.txt"
+    exit 1
+fi
+
+# Crear un directorio para los archivos descargados
+mkdir -p fastq_downloads
+cd fastq_downloads
+
+# Leer accesiones.txt línea por línea
+while IFS=$'\t' read -r ACC NEW_NAME; do
+    echo "Descargando $ACC y renombrándolo como $NEW_NAME"
+
+    # Descargar archivos FASTQ con fastq-dump
+    fastq-dump --split-files --gzip "$ACC"
+
+    # Verificar si los archivos se descargaron correctamente
+    if [[ -f "${ACC}_1.fastq.gz" && -f "${ACC}_2.fastq.gz" ]]; then
+        # Renombrar los archivos según accesiones.txt
+        mv "${ACC}_1.fastq.gz" "${NEW_NAME}_R1.fq.gz"
+        mv "${ACC}_2.fastq.gz" "${NEW_NAME}_R2.fq.gz"
+        echo "✅ Archivos renombrados: ${NEW_NAME}_R1.fq.gz y ${NEW_NAME}_R2.fq.gz"
+    else
+        echo "⚠️ Advertencia: No se encontraron archivos para $ACC"
+    fi
+done < ../accesiones.txt  # Leer el archivo desde el directorio padre
+
+echo "🚀 Descarga y renombrado completados."
+
      ```
 
 Esto generará archivos `.fastq.gz` para cada accesión descargada.
@@ -47,7 +89,7 @@ Esto generará archivos `.fastq.gz` para cada accesión descargada.
 
 ## **2️⃣ Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
 
-Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de secuencias.
+Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de secuencias. Encuentra la documentación completa de Captus [aquí](https://edgardomortiz.github.io/captus.docs/).
 
 ### **Instalar Captus**
 
