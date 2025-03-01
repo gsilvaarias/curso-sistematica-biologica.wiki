@@ -1,0 +1,202 @@
+# **Guía de Práctica de Filogenómica**
+
+### **Inferencia Filogenómica Basada en Captura de Secuencias**
+
+## **Objetivo**
+
+En esta práctica, aprenderás a obtener datos genómicos de bases de datos públicas, realizar control de calidad, ensamblar secuencias, extraer loci de interés, alinear secuencias, inferir árboles de genes y construir un árbol de especies con soporte basado en frecuencia de cuartetos.
+
+---
+
+## **1️⃣ Descarga de datos de secuencias del BioProject PRJEB61272**
+
+Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump**, una herramienta del paquete **SRA Toolkit**.
+
+### **Pasos:**
+
+1. **Instalar SRA Toolkit** (si aún no está instalado):
+
+   ```bash
+   conda install -c bioconda sra-tools
+   ```
+
+2. **Configurar SRA Toolkit** (recomendado para acelerar la descarga):
+
+   ```bash
+   vdb-config --interactive
+   ```
+
+   - En la ventana de configuración, activa la opción *"Enable remote caching"*.
+
+3. **Descargar los archivos FASTQ**
+
+   - Lista de accesiones disponibles en el BioProject PRJEB61272:
+     ```bash
+     esearch -db sra -query PRJEB61272 | efetch -format runinfo | cut -d ',' -f 1 | tail -n +2 | head -n 10 > accesiones.txt
+     ```
+   - Descarga las secuencias (elige entre 6-10 accesiones):
+     ```bash
+     for ACC in $(cat accesiones.txt); do
+         fastq-dump --split-files --gzip $ACC
+     done
+     ```
+
+Esto generará archivos `.fastq.gz` para cada accesión descargada.
+
+---
+
+## **2️⃣ Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
+
+Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de secuencias.
+
+### **Instalar Captus**
+
+Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con:
+
+```bash
+conda create -n captus -c bioconda -c conda-forge captus
+```
+
+### **2.1 Control de calidad de las lecturas**
+
+Ejecutamos **Captus clean** para eliminar lecturas de baja calidad y adaptadores:
+
+```bash
+captus clean -r 00_raw_reads
+```
+
+Esto generará archivos `.fq.gz` limpios en la carpeta `01_clean_reads`. Examina el reporte del proceso de limpieza y control de calidad abriendo en tu explorador el archivo `captus-clean_report.html` (lo vas a encontrar dento de la carpeta `01_clean_reads`).
+
+### **2.2 Ensamblado de los genomas**
+
+Usamos **Captus assemble** para ensamblar las secuencias en contigs:
+
+```bash
+captus assemble -r 01_clean_reads
+```
+
+Esto generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `02_assemblies`).
+
+### **2.3 Extracción de genes de interés**
+
+Usamos **Captus extract** para recuperar 30 genes de interés usando las secuencias de referencia en `CTloci.faa`:
+
+```bash
+captus extract -a 02_assemblies -n CTgenes.faa
+```
+
+Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los 30 locus de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `03_extractions`).
+
+
+### **2.4 Alineamiento de genes**
+
+Usamos **Captus align** para alinear las secuencias extraidas:
+
+```bash
+captus align -e 03_extractions
+```
+
+Esto generará alineamientos en la carpeta `04_alignments`.
+
+---
+
+## **3️⃣ Inferencia de árboles de genes con IQ-TREE**
+
+Para cada uno de los 30 genes alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
+
+### **Ejecutar el script **``
+
+```bash
+bash run_iqtree.sh
+```
+
+**Ejemplo del script **``**:**
+
+```bash
+#!/bin/bash
+
+INPUT_DIR="./aligned_genes/"
+OUTPUT_DIR="./gene_trees/"
+mkdir -p "$OUTPUT_DIR"
+
+for FILE in "$INPUT_DIR"*.fasta; do
+    BASENAME=$(basename "$FILE" .fasta)
+    iqtree2 -s "$FILE" -m MFP -bb 1000 -nt AUTO -pre "$OUTPUT_DIR/$BASENAME"
+done
+
+echo "Inferencia de árboles de genes completada."
+```
+
+---
+
+## **4️⃣ Inferencia del árbol de especies con ASTRAL-Pro 3**
+
+Usaremos **ASTRAL-Pro 3** para construir un **árbol de especies** con soporte basado en frecuencia de cuartetos.
+
+### **Ejecutar el script **``
+
+```bash
+bash run_astral-pro3.sh
+```
+
+**Ejemplo del script **``**:**
+
+```bash
+#!/bin/bash
+
+INPUT_DIR="./gene_trees/"
+OUTPUT_DIR="./species_tree/"
+mkdir -p "$OUTPUT_DIR"
+
+GENE_TREES_FILE="$OUTPUT_DIR/gene_trees.tre"
+
+cat "$INPUT_DIR"/*.treefile > "$GENE_TREES_FILE"
+
+astral-pro3 -i "$GENE_TREES_FILE" -o "$OUTPUT_DIR/species_tree.tre" -u 3
+
+echo "Árbol de especies generado en $OUTPUT_DIR/species_tree.tre"
+```
+
+---
+
+## **5️⃣ Visualización del árbol con soporte basado en frecuencia de cuartetos**
+
+Usaremos **FigTree** o **ETE Toolkit** en Python.
+
+### **Visualización con ETE Toolkit (Python)**
+
+```python
+from ete3 import Tree, TreeStyle, NodeStyle
+
+# Cargar árbol
+tree = Tree("./species_tree/species_tree.tre", format=1)
+
+# Cargar valores de soporte desde freqQuad.csv
+support_values = {}
+with open("./species_tree/freqQuad.csv", "r") as f:
+    next(f)
+    for line in f:
+        data = line.strip().split(",")
+        node_id, support = data[0], float(data[1])
+        support_values[node_id] = support
+
+# Asignar soporte a los nodos
+for node in tree.traverse():
+    if node.name in support_values:
+        node.support = support_values[node.name]
+
+# Visualizar árbol
+tree.show()
+```
+
+---
+
+## **Conclusión**
+
+✅ Descargar datos de **SRA**\
+✅ Procesar secuencias con **Captus**\
+✅ Inferir árboles de genes con **IQ-TREE**\
+✅ Construir un árbol de especies con **ASTRAL-Pro 3**\
+✅ Obtener soporte de nodos con **frecuencia de cuartetos**
+
+🔬 **¡Análisis filogenómico completo basado en captura de secuencias! 🚀**
