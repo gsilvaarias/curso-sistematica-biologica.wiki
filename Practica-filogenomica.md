@@ -36,7 +36,7 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
      
    Accede al sitio [Run Selector del NCBI](https://www.ncbi.nlm.nih.gov/Traces/study/?), ingreda el código de accesión del BioProject PRJEB61272 y en la tabla que aparece en la parte inferior de la página selecciona 6-10 accesiones y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
-📌 Estructura esperada de accesiones.txt
+📌 Estructura esperada de `accesiones.txt`
 
 Debe contener dos columnas separadas por tabulación (\t):
 ```
