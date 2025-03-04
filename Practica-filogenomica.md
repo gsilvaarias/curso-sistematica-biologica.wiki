@@ -38,10 +38,12 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 
 📌 Estructura esperada de `accesiones.txt`
 
-Debe contener dos columnas separadas por tabulación (\t):
+Debe contener dos columnas separadas por tabulación (\t) y terminar con una lines vacía al final:
 ```
-SRR12345678    Muestra_A
-SRR87654321    Muestra_B
+ERR11413173    LA2981A_NO10
+ERR11413174    LA2981A_NO11
+ERR11413175    LA2981A_NO12
+
 ```
     Columna 1: Número de accesión de NCBI.
     Columna 2: Nombre deseado para los archivos descargados.
