@@ -132,7 +132,7 @@ Esto generará archivos ensamblados en la carpeta `02_assemblies`. Examina el re
 Usamos **Captus extract** para recuperar 30 genes de interés usando 30 secuencias de referencia que puedes encontrar en el archivo [CTloci.faa](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/CTloci.faa). Baja el archivo y guárdalo en tu carpeta de trabajo.
 
 ```bash
-captus extract -a 02_assemblies -n CTgenes.faa
+captus extract -a 02_assemblies -n CTloci.faa
 ```
 
 Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los 30 locus de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
@@ -166,7 +166,7 @@ cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
 
 ### **Obtener árboles de genes
 
-Para el alineamiento obtenido para uno de los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que el proceso implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos) puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
+Con los alineamientos obtenidos para los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
 
 - Contenido del script:
 ```bash
@@ -227,7 +227,9 @@ make
 
 A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos dos archivos de entrada:
 1. Archivo que contenga todos los árboles génicos en formato Newick, obtenidos con IQ-TREE 2.
-2. Tabla de correspondencia genes ↔ especies guardada en un archivo  en un archivo de texto llamado `mapping.txt` (mira un ejemplo de este archivo [aquí](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/mapping.txt)). Realice el proceso ejecutando este este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_astral-pro3.sh) (bájelo y guárdelo con el nombre `run_astral-pro3.sh` en la carpeta de trabajo):
+2. Tabla de correspondencia genes ↔ especies guardada en un archivo en un archivo de texto llamado `mapping.txt` ([mira este ejemplo del archivo](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/mapping.txt)). Este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/get_tree_tips.py) te permitirá obtener esta tabla de correspondencias, bájalo y guárdalo en la carpeta de trabajo.
+
+Realice el proceso ejecutando este este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_astral-pro3.sh) (bájelo y guárdelo con el nombre `run_astral-pro3.sh` en la carpeta de trabajo):
 
 - Contenido del script:
 ```bash
@@ -258,6 +260,9 @@ for TREE_FILE in "$INPUT_DIR"*.treefile; do
 done
 
 echo "Árboles génicos concatenados en $GENE_TREES_FILE"
+
+# generar archivo mapping.txt
+python get_tree_tips.py
 
 # Ejecuta ASTRAL-Pro 3 en C++ para inferir el árbol de especies
 ./astral-pro3 -i "$GENE_TREES_FILE" -o "$OUTPUT_DIR/species_tree.tre" -a mapping.txt -u 3
