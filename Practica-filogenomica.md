@@ -105,7 +105,7 @@ captus clean -r 00_raw_reads
 
 Esto generará archivos `.fq.gz` limpios en la carpeta `01_clean_reads`. Examina el reporte del proceso de limpieza y control de calidad abriendo en tu explorador el archivo `captus-clean_report.html` (lo vas a encontrar dento de la carpeta `01_clean_reads`).
 
-### **2.2 Ensamblado de los genomas**
+### **2.2 Ensamblado de novo**
 
 Usamos **Captus assemble** para ensamblar las secuencias en contigs:
 
@@ -117,13 +117,13 @@ Esto generará archivos ensamblados en la carpeta `02_assemblies`. Examina el re
 
 ### **2.3 Extracción de genes de interés**
 
-Usamos **Captus extract** para recuperar 30 genes de interés usando 30 secuencias de referencia que puedes encontrar en el archivo [CTloci.faa](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/CTloci.faa). Baja el archivo y guárdalo en tu carpeta de trabajo.
+Usamos **Captus extract** para recuperar los genes de interés usando secuencias de referencia que puedes encontrar en el archivo [333genes.fasta](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/CTloci.faa). Baja el archivo y guárdalo en tu carpeta de trabajo.
 
 ```bash
-captus extract -a 02_assemblies -n CTloci.faa
+captus extract -a 02_assemblies -n 333genes.fasta
 ```
 
-Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los 30 locus de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
+Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los loci de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
 
 
 ### **2.4 Alineamiento de genes**
@@ -141,11 +141,11 @@ Esto generará alineamientos en la carpeta `04_alignments`. Examina el reporte d
 
 ## **3️⃣ Inferencia de árboles de genes con IQ-TREE**
 
-Para cada uno de los 30 genes alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
+Para cada uno de los loci alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
 
 ### Bajar el ejecutable de **IQ-TREE** de la página http://www.iqtree.org/#download
 
-Escoja la opción apropiada para su sistema operativo, descomprima el archivo obtenido y busque el archivo llamado `iqtree2` dentro de la carpeta bin. Para facilidad de ejecusión copie este archivo ejecutable en la carpeta de trabajo. Puede hacer todo desde la terminal así:
+Escoje la opción apropiada para su sistema operativo, descomprima el archivo obtenido y busque el archivo llamado `iqtree2` dentro de la carpeta bin. Para facilidad de ejecusión copie este archivo ejecutable en la carpeta de trabajo. Puede hacer todo desde la terminal así:
 
 ```bash
 tar -xf iqtree-2.4.0-Linux-intel.tar.gz 
@@ -154,7 +154,7 @@ cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
 
 ### **Obtener árboles de genes
 
-Con los alineamientos obtenidos para los 30 loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
+Con los alineamientos obtenidos para los loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
 
 - Contenido del script:
 ```bash
