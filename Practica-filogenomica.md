@@ -17,7 +17,7 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 1. **Crear un ambiente con SRA Toolkit** y activarlo:
 
    ```bash
-   conda create - sra-tools -c bioconda sra-tools
+   conda create -n sra-tools -c bioconda sra-tools
 
    conda activate sra-tools
    ```
