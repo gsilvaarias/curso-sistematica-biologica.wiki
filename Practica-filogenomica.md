@@ -284,7 +284,7 @@ Trabajando en parejas preparen un documento que muestre los resultados obtenidos
 - ¿Por qué la mayoría de contig tienen un tamaño entre 1000 - 2000 pb?
 
 ## **3️⃣ Extracción de Genes con Captus (captus extract)**
-- ¿Cómo se valida la presencia de los 30 genes de interés en los reportes generados?
+- ¿Cómo se valida la presencia de los loci de interés en los reportes generados?
 - ¿Por qué algunos genes pueden no recuperarse en todas las muestras?
 - ¿Qué significa un alto porcentaje de identidad en la búsqueda de genes?
 - ¿Qué significa la métrica Total hits (copies) y qué importancia tiene conocer esto para la inferencia filogenética?
