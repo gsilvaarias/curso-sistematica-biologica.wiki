@@ -8,7 +8,7 @@ En esta práctica, aprenderás a obtener datos genómicos de bases de datos púb
 
 ---
 
-## **1️⃣ Descarga de datos de secuencias del BioProject PRJEB61272**
+## **1️⃣ Descarga de datos de secuencias**
 
 Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump**, una herramienta del paquete **SRA Toolkit**.
 
