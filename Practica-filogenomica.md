@@ -26,7 +26,7 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 
    - Lista de accesiones seleccionadas:
      
-   Accede al sitio donde se encuentran las accesiones y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+   Busca la sección del artículo donde se encuentra la información de los códigos de accesión de las 10 especies seleccionadas y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
 📌 Estructura esperada de `accesiones.txt`
 
