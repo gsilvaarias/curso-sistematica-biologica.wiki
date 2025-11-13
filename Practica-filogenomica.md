@@ -22,23 +22,15 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
    conda activate sra-tools
    ```
 
-2. **Configurar SRA Toolkit** (recomendado para acelerar la descarga):
+2. **Descargar los archivos FASTQ**
 
-   ```bash
-   vdb-config --interactive
-   ```
-
-   - En la ventana de configuración, activa la opción *"Enable remote caching"*.
-
-3. **Descargar los archivos FASTQ**
-
-   - Lista de accesiones seleccionadas en el BioProject PRJEB61272:
+   - Lista de accesiones seleccionadas:
      
-   Accede al sitio [Run Selector del NCBI](https://www.ncbi.nlm.nih.gov/Traces/study/?), ingresa el código de accesión del BioProject PRJEB61272 y en la tabla que aparece en la parte inferior de la página selecciona 6-10 accesiones y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+   Accede al sitio donde se encuentran las accesiones y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
 📌 Estructura esperada de `accesiones.txt`
 
-Debe contener dos columnas separadas por tabulación (\t) y terminar con una lines vacía al final:
+Debe contener dos columnas separadas por tabulación (`\t`) y terminar con una linea vacía al final:
 ```
 ERR11413173    LA2981A_NO10
 ERR11413174    LA2981A_NO11
@@ -62,8 +54,8 @@ ERR11413175    LA2981A_NO12
      fi
 
      # Crear un directorio para los archivos descargados
-     mkdir -p fastq_downloads
-     cd fastq_downloads
+     mkdir -p 00_raw_reads
+     cd 00_raw_reads
 
      # Leer accesiones.txt línea por línea
      while IFS=$'\t' read -r ACC NEW_NAME; do
@@ -91,7 +83,7 @@ Una vez hayas bajado el script ejecútalo con en siguiente comando:
 bash download_fastq.sh
 ```
 
-Este proceso generará archivos `.fq.gz` para cada accesión descargada con los nombres apropiados para Captus y los IDs originales del estudio.
+Este proceso generará archivos `.fq.gz` para cada accesión descargada con los nombres apropiados para Captus (`_R1`y `_R2`) y los IDs deseados para cada muestra (especie).
 
 ---
 
@@ -101,11 +93,7 @@ Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de sec
 
 ### **Instalar Captus**
 
-Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con:
-
-```bash
-conda create -n captus -c bioconda -c conda-forge captus
-```
+Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#linux) dependiendo del sistema operativo de tu máquina
 
 ### **2.1 Control de calidad de las lecturas**
 
