@@ -93,7 +93,7 @@ Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de sec
 
 ### **Instalar Captus**
 
-Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#linux) dependiendo del sistema operativo de tu máquina
+Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) dependiendo del sistema operativo de tu máquina
 
 ### **2.1 Control de calidad de las lecturas**
 
