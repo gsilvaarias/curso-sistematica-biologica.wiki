@@ -4,7 +4,13 @@
 
 ## **Objetivo**
 
-En esta práctica, aprenderás a obtener datos genómicos de bases de datos públicas, realizar control de calidad, ensamblar secuencias, extraer loci de interés, alinear secuencias, inferir árboles de genes y construir un árbol de especies con soporte basado en frecuencia de cuartetos.
+En esta práctica, aprenderás los pasos principales para hacer inferencia filogenética con datos genómicos. Estos pasos incluyen obtener datos genómicos (para esta práctica será a partir de bases de datos públicas), realizar control de calidad, ensamblar secuencias a partir de datos de lecturas cortas (Illumina), extraer los loci de interés, alinear secuencias, inferir árboles de genes y construir un árbol de especies con soporte basado en frecuencia de cuartetos.
+
+---
+
+Los programas utilizados en la práctica (y en general para procesar datos genómicos) solo corren en sistemas Unix. Por lo tanto, para quienes usan el sistema opetativo Windows en sus computadores, puede instalar Windows subsystem Linux (WSL) para poder correr estos programas directamente desde Windows.
+
+La instalación es muy sencilla, pueden ver los pasos en esta [página](https://learn.microsoft.com/es-es/windows/wsl/install). También pueden ver algunos detalles más en este [video](https://www.youtube.com/watch?v=lGVJNOdt9J8).
 
 ---
 
