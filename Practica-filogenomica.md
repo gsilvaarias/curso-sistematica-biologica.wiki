@@ -19,7 +19,9 @@ La instalación es muy sencilla, pueden ver los pasos en esta [página](https://
 
 - ¿Que es `conda`?
 
-Conda es un gestor de entornos y paquetes que permite instalar software científico de forma aislada y reproducible. Mamba es una reimplementación rápida y ligera de conda que acelera la instalación y resolución de dependencias. En la práctica lo usaremos para crear entornos limpios y eficientes donde instalaremos todas las herramientas necesarias para ejecutar sra-tools y CAPTUS.
+Conda es un gestor de entornos y paquetes que permite instalar software científico de forma aislada y reproducible. Para más detalles consulte [https://docs.conda.io/projects/conda/en/latest/user-guide/getting-started.html](https://www.google.com/url?q=https%3A%2F%2Fdocs.conda.io%2Fprojects%2Fconda%2Fen%2Flatest%2Fuser-guide%2Fgetting-started.html)
+
+Los comandos que muestro abajo son para instalar `Mamba` que es una reimplementación rápida y ligera de `conda` que acelera la instalación y resolución de dependencias. En la práctica lo usaremos para crear entornos limpios y eficientes donde instalaremos todas las herramientas necesarias para ejecutar sra-tools y CAPTUS.
 
 - Instalación mínima de Micromamba en WSL (Ubuntu)
 
@@ -75,9 +77,9 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 
 2. **Descargar los archivos FASTQ**
 
-   - Lista de accesiones seleccionadas:
+- Lista de accesiones seleccionadas:
      
-   Consulta el artículo [Gardner et al. (2021)](https://doi.org/10.1002/tax.12503) y busca la sección del artículo donde se encuentra la información de los códigos de accesión. Selecciona 10 especies y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+Consulta el artículo [Gardner et al. (2021)](https://doi.org/10.1002/tax.12503) y busca la sección del artículo donde se encuentra la información de los códigos de accesión. Selecciona 10 especies y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
 📌 Estructura esperada de `accesiones.txt`
 
@@ -149,21 +151,37 @@ Este proceso generará archivos `.fq.gz` para cada accesión descargada con los 
 
 ## **2️⃣ Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
 
-Utilizaremos **Captus**, un pipeline para filogenómica basada en captura de secuencias. Encuentra la documentación completa de Captus [aquí](https://edgardomortiz.github.io/captus.docs/).
+`CAPTUS` es un pipeline automatizado diseñado para ensamblar de novo secuencias génicas objetivo a partir de datos crudos en formato FASTQ, especialmente útil en estudios de filogenómica. Integra herramientas para control de calidad, ensamblaje, extracción de ortólogos y alineamiento múltiple, facilitando un flujo reproducible desde la obtención/descarga de datos crudos hasta la obtención de matrices filogenéticas listas para análisis. Es compatible con datos provenientes de bibliotecas basadas en captura por hibridación (target enrichment), transcriptomas o secuenciación de genoma completo, adaptándose a estudios desde la escala poblacional a filogenética profunda (Ortiz et al. 2023).
+
+- Documentación completa: [https://edgardomortiz.github.io/captus.docs/](https://www.google.com/url?q=https%3A%2F%2Fedgardomortiz.github.io%2Fcaptus.docs%2F)
 
 ### **Instalar Captus**
 
-Si aún no tienes Captus, crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) dependiendo del sistema operativo de tu máquina
+Crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias con los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) dependiendo del sistema operativo de tu máquina.
+
 
 ### **2.1 Control de calidad de las lecturas**
 
-Ejecutamos **Captus clean** para eliminar lecturas de baja calidad y adaptadores:
+A continuación, se procede al control de calidad de las lecturas crudas. Para ello, utiliza el módulo `clean` de `CAPTUS`, que permite realizar de forma automatizada el filtrado, recorte y evaluación de calidad de las secuencias en formato `.fastq.gz`.
+
+Para ejecutar el proceso, asegúrate de indicar correctamente la ruta de la carpeta que contiene los archivos de lecturas crudas descargados y comprimidos (`00_raw_reads`). El módulo identificará automáticamente los pares de archivos correspondientes a cada muestra (sufijos `_R1.fastq.gz` y `_R2.fastq.gz`) y aplicará los filtros de calidad establecidos por defecto o definidos por el usuario.
 
 ```bash
 captus clean -r 00_raw_reads
 ```
 
-Esto generará archivos `.fq.gz` limpios en la carpeta `01_clean_reads`. Examina el reporte del proceso de limpieza y control de calidad abriendo en tu explorador el archivo `captus-clean_report.html` (lo vas a encontrar dento de la carpeta `01_clean_reads`).
+Esto generará archivos `.fq.gz` limpios en la carpeta `01_clean_reads`. Examina el reporte del proceso de limpieza y control de calidad para **todas las muestras** abriendo en tu explorador el archivo `captus-clean_report.html` (lo vas a encontrar dento de la carpeta `01_clean_reads`).
+
+Adicionalmente, selecciona una muestra específica y analiza en detalle los reportes individuales de `FastQC` generados antes y después del filtrado. Estos se encuentran en las carpetas `01_clean_reads/01_qc_stats_before/` y `01_clean_reads/02_qc_stats_after/`. Dentro de estas, localiza los archivos `fastqc_report.html` correspondientes a la especie seleccionada, antes y después de la limpieza, tanto para las lecturas _forward_ (`R1`) como _reverse_ (`R2`). Evalúa los cambios en la calidad de las lecturas, la presencia de adaptadores y la distribución de longitudes para determinar la efectividad del proceso de limpieza aplicado por `CAPTUS`.
+
+- Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de filtrado de calidad:
+
+> ¿Qué mejoras específicas se observan en los reportes de FastQC después del filtrado en términos de calidad de lectura, presencia de adaptadores y distribución de longitudes, y qué tan efectivas fueron estas mejoras para la muestra analizada?<br>
+> ¿Cómo se comparan las métricas globales antes y después del filtrado en el informe consolidado de CAPTUS (e.g., calidad promedio, longitud de lectura, contenido GC, tasa de duplicación) y qué patrones comunes o diferencias se observan entre muestras?<br>
+> ¿Qué ventajas ofrece el reporte gráfico de CAPTUS frente a los reportes individuales de FastQC para interpretar resultados a escala de experimento completo?
+
+* Para guiar tu interpretación de los resultados, consulta la [documentación oficial del módulo clean](https://www.google.com/url?q=https%3A%2F%2Fedgardomortiz.github.io%2Fcaptus.docs%2Fassembly%2Fclean%2Freport%2F).
+
 
 ### **2.2 Ensamblado de novo**
 
