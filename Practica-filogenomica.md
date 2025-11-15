@@ -53,8 +53,6 @@ micromamba shell init -s bash -p ~/micromamba
 source ~/.bashrc
 ```
 
-
-
 ---
 
 ## **1️⃣ Descarga de datos de secuencias**
@@ -85,10 +83,16 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 
 Debe contener dos columnas separadas por tabulación y terminar con una linea vacía al final:
 ```
-ERR11413173    LA2981A_NO10
-ERR11413174    LA2981A_NO11
-ERR11413175    LA2981A_NO12
-
+SRR12283029   Bro_gau_332
+SRR12282977   Bro_gla_138
+SRR12282974   Bro_gui_545
+SRR12282972   Bro_gui_525
+SRR13089488   Bro_lac_138
+SRR12282971   Bro_lac_220
+SRR12282970   Bro_lon_404
+SRR12282969   Bro_mul_250
+SRR12282963   Bro_oli_364
+SRR12282967   Bro_par_amp_381
 ```
     Columna 1: Número de accesión de NCBI.
     Columna 2: Nombre deseado para los archivos descargados.
