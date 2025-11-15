@@ -351,44 +351,7 @@ Visualiza los árboles de genes y el árbol de especie inferidos utilizando **Fi
 
 # **Informe de la Práctica de Filogenómica**
 
-Trabajando en parejas preparen un documento que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las siguientes preguntas:
-
-## **1️⃣ Control de Calidad con Captus (captus clean)**
-- ¿Qué información clave proporciona el reporte `.html` de Captus en esta etapa?
-- ¿Qué diferencias esperan observar entre muestras con buena y mala calidad?
-
-## **2️⃣ Ensamblado con Captus (captus assemble)**
-- ¿Cuáles son las métricas principales que se deben analizar en el reporte `.html` del ensamblado?
-- ¿Por qué la mayoría de contig tienen un tamaño entre 1000 - 2000 pb?
-
-## **3️⃣ Extracción de Genes con Captus (captus extract)**
-- ¿Cómo se valida la presencia de los loci de interés en los reportes generados?
-- ¿Por qué algunos genes pueden no recuperarse en todas las muestras?
-- ¿Qué significa un alto porcentaje de identidad en la búsqueda de genes?
-- ¿Qué significa la métrica Total hits (copies) y qué importancia tiene conocer esto para la inferencia filogenética?
-
-## **4️⃣ Alineamiento de Genes con Captus (captus align)**
-- ¿Cómo se evalúa la calidad del alineamiento en los reportes `.html`?
-
-## **5️⃣ Inferencia de Árboles de Genes con IQ-TREE**
-- ¿Cuántos sitios informativos, constantes y singletons tiene cada alineamiento?
-- ¿Qué modelo de sustitución fue seleccionado para cada locus?
-- ¿Cuál es el valor de likelihood del árbol de cada locus?
-- ¿Cuántas terminales tiene cada árbol y cuál es el número medio de parálogos por locus? 
-- ¿Por qué hay diferente número de terminales entre los árboles obtenido? 
-- ¿Por qué hay árboles con mayor número de terminales que el número de muestras incluidas en el análisis?
-
-## **6️⃣ Comparación de Árboles de Genes y Árbol de Especies**
-- ¿Qué diferencias hay entre las topologías de los árboles de genes y el árbol de especies?
-- ¿Qué factores pueden generar discordancias entre los árboles génicos y el árbol de especies?
-
-## **7️⃣ Interpretación del Soporte de Nodos en ASTRAL-Pro 3**
-- ¿Qué significa el soporte basado en frecuencia de cuartetos?
-- ¿Qué factores pueden afectar los valores de soporte en el árbol de especies? 
-- ¿Es posible inferir procesos evolutivos con base en los valores de soporte basado en frecuencia de cuartetos?
-
-Dibuje el árbol de especies obtenido e incluya sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
-
+Trabajando en parejas preparen un documento que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las preguntas planteadas en cada paso de la práctica.
 
 
 
