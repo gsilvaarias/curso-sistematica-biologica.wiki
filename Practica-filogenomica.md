@@ -195,10 +195,10 @@ Adicionalmente, selecciona una muestra específica y analiza en detalle los repo
 Usamos **Captus assemble** para ensamblar las secuencias en contigs:
 
 ```bash
-captus assemble -r 01_clean_reads --sample_reads_target 2_000_000
+captus assemble -r 01_clean_reads --sample_reads_target 1_000_000
 ```
 
-Este proceso realizará el proceso de ensamblado _de novo_ con base en máximo 2 millones de reads, este submuestreo se realiza en este ejercicio para disminuir el tiempo computacional. Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `02_assemblies`).
+Este proceso realizará el proceso de ensamblado _de novo_ con base en máximo 1 millón de reads (este submuestreo se realiza en este ejercicio para disminuir el tiempo computacional). Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `02_assemblies`).
 
 ### **2.3 Extracción de genes de interés**
 
