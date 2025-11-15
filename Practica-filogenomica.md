@@ -147,6 +147,13 @@ bash download_fastq.sh
 
 Este proceso generará archivos `.fq.gz` para cada accesión descargada con los nombres apropiados para Captus (`_R1`y `_R2`) y los IDs deseados para cada muestra (especie).
 
+Una vez terminado el proceso de bajar las secuencias en tu equipo y hayas verificado que los archivos `.fq.gz` están completos en la carpeta desactiva el ambiente de `sra-tools`:
+
+```bash
+conda deactivate
+```
+
+
 ---
 
 ## **2️⃣ Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
