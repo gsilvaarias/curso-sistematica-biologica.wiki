@@ -8,7 +8,7 @@ En esta práctica, aprenderás los pasos principales para hacer inferencia filog
 
 ---
 
-## **(Solo para usuarios de Windows) Instalar WSL**
+## **Instalar WSL** (Solo para usuarios de Windows) 
 
 Los programas utilizados en la práctica (y en general para procesar datos genómicos) solo corren en sistemas Unix. Por lo tanto, para quienes usan el sistema opetativo Windows en sus computadores, puede instalar Windows subsystem Linux (WSL) para poder correr estos programas directamente desde Windows.
 
