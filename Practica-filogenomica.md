@@ -8,14 +8,50 @@ En esta práctica, aprenderás los pasos principales para hacer inferencia filog
 
 ---
 
-## ** (Solo para usuarios de Windows) Instalar WSL **
+## **(Solo para usuarios de Windows) Instalar WSL**
 
 Los programas utilizados en la práctica (y en general para procesar datos genómicos) solo corren en sistemas Unix. Por lo tanto, para quienes usan el sistema opetativo Windows en sus computadores, puede instalar Windows subsystem Linux (WSL) para poder correr estos programas directamente desde Windows.
 
 La instalación es muy sencilla, pueden ver los pasos en esta [página](https://learn.microsoft.com/es-es/windows/wsl/install). También pueden ver algunos detalles más en este [video](https://www.youtube.com/watch?v=lGVJNOdt9J8).
 
 
-## ** Instalar `conda` **
+## **Instalar `conda`**
+
+- ¿Que es `conda`?
+
+Conda es un gestor de entornos y paquetes que permite instalar software científico de forma aislada y reproducible. Mamba es una reimplementación rápida y ligera de conda que acelera la instalación y resolución de dependencias. En la práctica lo usaremos para crear entornos limpios y eficientes donde instalaremos todas las herramientas necesarias para ejecutar sra-tools y CAPTUS.
+
+- Instalación mínima de Micromamba en WSL (Ubuntu)
+
+Estas instrucciones permiten instalar un gestor de entornos tipo `conda` extremadamente ligero, ocupando solo unos pocos MB.
+
+1. Actualizar WSL (opcional pero recomendado)
+
+```bash
+wsl --update
+```
+
+2. Descargar e instalar Micromamba
+
+```bash
+cd ~/Downloads
+curl -L https://micro.mamba.pm/api/micromamba/linux-64/latest -o micromamba.tar.bz2
+tar -xvjf micromamba.tar.bz2 -C ~/
+```
+
+3. Añadir Micromamba al PATH
+```bash
+mkdir -p ~/.local/bin
+ln -s ~/bin/micromamba ~/.local/bin/micromamba
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+4. Inicializar Micromamba en el shell
+```bash
+micromamba shell init -s bash -p ~/micromamba
+source ~/.bashrc
+```
 
 
 
