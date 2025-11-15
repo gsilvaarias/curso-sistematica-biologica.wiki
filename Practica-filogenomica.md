@@ -8,15 +8,26 @@ En esta práctica, aprenderás los pasos principales para hacer inferencia filog
 
 ---
 
+## ** (Solo para usuarios de Windows) Instalar WSL **
+
 Los programas utilizados en la práctica (y en general para procesar datos genómicos) solo corren en sistemas Unix. Por lo tanto, para quienes usan el sistema opetativo Windows en sus computadores, puede instalar Windows subsystem Linux (WSL) para poder correr estos programas directamente desde Windows.
 
 La instalación es muy sencilla, pueden ver los pasos en esta [página](https://learn.microsoft.com/es-es/windows/wsl/install). También pueden ver algunos detalles más en este [video](https://www.youtube.com/watch?v=lGVJNOdt9J8).
+
+
+## ** Instalar `conda` **
+
+
 
 ---
 
 ## **1️⃣ Descarga de datos de secuencias**
 
 Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump**, una herramienta del paquete **SRA Toolkit**.
+
+`SRA Toolkit` es un conjunto de herramientas proporcionado por el National Center for Biotechnology Information (NCBI) que permite descargar y manipular datos del Sequence Read Archive (SRA). Este programa es esencial para obtener las secuencias crudas necesarias para los análisis propuestos en esta práctica.
+
+El NCBI es una institución que proporciona acceso a bases de datos biológicas, entre ellas el repositorio de secuencias genómicas y transcriptómicas. Utilizaremos su portal para acceder a datos públicos mediante el SRA Toolkit. SRA es un formato definido por el NCBI para datos NGS.
 
 ### **Pasos:**
 
@@ -32,11 +43,11 @@ Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump
 
    - Lista de accesiones seleccionadas:
      
-   Busca la sección del artículo donde se encuentra la información de los códigos de accesión de las 10 especies seleccionadas y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+   Consulta el artículo [Gardner et al. (2021)](https://doi.org/10.1002/tax.12503) y busca la sección del artículo donde se encuentra la información de los códigos de accesión. Selecciona 10 especies y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
 📌 Estructura esperada de `accesiones.txt`
 
-Debe contener dos columnas separadas por tabulación (`\t`) y terminar con una linea vacía al final:
+Debe contener dos columnas separadas por tabulación y terminar con una linea vacía al final:
 ```
 ERR11413173    LA2981A_NO10
 ERR11413174    LA2981A_NO11
@@ -47,10 +58,11 @@ ERR11413175    LA2981A_NO12
     Columna 2: Nombre deseado para los archivos descargados.
 
 
-   - Descarga las secuencias (elige entre 6-10 accesiones) usando este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/download_fastq.sh). Baja el archivo del script y guárdalo en tu carpeta de trabajo.
+   - Descarga las secuencias usando este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/download_fastq.sh). Baja el archivo del script y guárdalo en tu carpeta de trabajo.
 
-     Este es el contenido del script:
-     ```bash
+Este es el contenido del script:
+
+```bash
      #!/bin/bash
 
      # Verifica si el archivo accesiones.txt existe
@@ -83,8 +95,10 @@ ERR11413175    LA2981A_NO12
 
      echo "Descarga y renombrado completados."
 
-     ```
+```
+
 Una vez hayas bajado el script ejecútalo con en siguiente comando:
+
 ```bash
 bash download_fastq.sh
 ```
