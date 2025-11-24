@@ -202,7 +202,7 @@ Este proceso realizará el proceso de ensamblado _de novo_ con base en máximo 1
 
 ### **2.3 Extracción de genes de interés**
 
-Usamos **Captus extract** para recuperar los genes de interés usando secuencias de referencia que puedes encontrar en el archivo [333genes.fasta](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/CTloci.faa). Baja el archivo y guárdalo en tu carpeta de trabajo.
+Usamos **Captus extract** para recuperar los genes de interés usando secuencias de referencia que puedes encontrar en el archivo [artocarpus_333genes.fasta](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/artocarpus_333genes.fasta) los cuales fueron identificados en el estudio de [Gardner et al. (2016)](https://doi.org/10.3732/apps.1600017). Baja el archivo y guárdalo en tu carpeta de trabajo.
 
 ```bash
 captus extract -a 02_assemblies -n 333genes.fasta
