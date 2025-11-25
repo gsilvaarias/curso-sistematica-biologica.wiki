@@ -214,7 +214,7 @@ Esto generará alineamientos en la carpeta `04_alignments`. Examina el reporte d
 
 Para cada uno de los loci alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
 
-### Bajar el ejecutable de **IQ-TREE** de la página http://www.iqtree.org/#download
+### **3.1 Bajar el ejecutable de IQ-TREE de la página http://www.iqtree.org/#download**
 
 Escoje la opción apropiada para su sistema operativo, descomprima el archivo obtenido y busque el archivo llamado `iqtree2` dentro de la carpeta bin. Para facilidad de ejecusión copie este archivo ejecutable en la carpeta de trabajo. Puede hacer todo desde la terminal así:
 
@@ -223,7 +223,7 @@ tar -xf iqtree-2.4.0-Linux-intel.tar.gz
 cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
 ```
 
-### **Obtener árboles de genes
+### **3.2 Obtener árboles de genes**
 
 Con los alineamientos obtenidos para los loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
 
@@ -259,7 +259,7 @@ Esto generará una nueva carpeta llamada `05_trees` con los archivos de salida d
 
 Usaremos `ASTRAL-Pro 3` para construir un **árbol de especies** con soporte basado en frecuencia de cuartetos.
 
-### **Bajar y compilar** `ASTER`
+### **4.1. Bajar y compilar `ASTER`**
 
 [Accurate Species Tree EstimatoR (`ASTER`)](https://github.com/chaoszhang/ASTER) contiene una familia de algoritmos de optimización para la inferencia de árboles de especies que incluye `ASTRAL-Pro 3`.
 
@@ -272,7 +272,7 @@ cd ASTER-Linux
 make
 ```
 
-### **Obtener árbol de especies con **`Astral-pro 3`
+### **4.2. Obtener árbol de especies con **`Astral-pro 3`**
 
 A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos dos archivos de entrada:
 1. Archivo que contenga todos los árboles génicos en formato Newick, obtenidos con IQ-TREE 2.
@@ -286,11 +286,9 @@ Una vez tengas el script guardado en la carpeta de trabajo ejecútalo en la term
 bash run_astral-pro3.sh
 ```
 
----
+### **4.3. Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
 
-## **5️⃣ Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
-
-Visualiza los árboles de genes y el árbol de especie inferidos utilizando **FigTree** y examina los valores de soporte en el archivo `freqQuad.csv`.
+Finalmente, dibuja el árbol de especies obtenido e incluya sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
 
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia del árbol de especies:
 
@@ -304,16 +302,28 @@ Visualiza los árboles de genes y el árbol de especie inferidos utilizando **Fi
 >
 > ¿Es posible inferir procesos evolutivos con base en los valores de soporte basado en frecuencia de cuartetos?
 
-- Finalmente, dibuje el árbol de especies obtenido e incluya sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
+
 
 
 ---
 
-# **Informe de la Práctica de Filogenómica**
+## **Informe de la Práctica de Filogenómica**
 
-Trabajando en parejas preparen un documento que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las preguntas planteadas en cada paso de la práctica.
+Trabajando en parejas preparen un informe que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las preguntas planteadas en cada paso de la práctica.
 
+La estructura del informe debe incluir una breve **introducción**, una sección de **métodos y resultados unificada** (esta debe la sección más desarrollada del informe), una breve **discusión** final y una sección de **referencias** para la literatura citada en el texto.
 
+La sección de **métodos y resultados** debe incluir las líneas de comando ejecutadas para cada paso y las salidas y resultados relevantes. También pueden incluir las tablas y figuras (incluyendo capturas de pantalla) que sirvan para sintetizar y representar los resultados obtenidos. Esta sección debe incluir descripciones de los procesos realizados justificando las opciones incluidas en cada comando y las descripciones de los resultados obtenidos.
+
+---
+
+## **5. Referencias**
+
+- Ortiz EM, Höwener A, Shigita G, Raza M, Maurin O, Zuntini A, Forest F, Baker WJ and Schaefer H (2024). A novel phylogenomics pipeline reveals complex pattern of reticulate evolution in Cucurbitales. bioRxiv. DOI: [https://doi.org/10.1101/2023.10.27.564367](https://www.google.com/url?q=https%3A%2F%2Fdoi.org%2F10.1101%2F2023.10.27.564367)
+
+- Nguyen L, Schmidt HA, von Haeseler A, Minh BQ (2015). IQ-TREE: a fast and effective stochastic algorithm for estimating maximum-likelihood phylogenies. Molecular Biology and Evolution. DOI: [https://doi.org/10.1093/molbev/msu300](https://www.google.com/url?q=https%3A%2F%2Fdoi.org%2F10.1093%2Fmolbev%2Fmsu300)
+
+- Zhang C, Rabiee M, Sayyari E and Mirarab S (2020). ASTRAL-Pro: Quartet-based species-tree inference despite paralogy. Molecular Biology and Evolution. DOI: [https://doi.org/10.1093/molbev/msaa139](https://www.google.com/url?q=https%3A%2F%2Fdoi.org%2F10.1093%2Fmolbev%2Fmsaa139)
 
 
 
