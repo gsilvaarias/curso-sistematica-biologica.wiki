@@ -146,8 +146,10 @@ Adicionalmente, selecciona una muestra específica y analiza en detalle los repo
 
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de filtrado de calidad:
 
-> ¿Qué mejoras específicas se observan en los reportes de FastQC después del filtrado en términos de calidad de lectura, presencia de adaptadores y distribución de longitudes, y qué tan efectivas fueron estas mejoras para la muestra analizada?<br>
-> ¿Cómo se comparan las métricas globales antes y después del filtrado en el informe consolidado de CAPTUS (e.g., calidad promedio, longitud de lectura, contenido GC, tasa de duplicación) y qué patrones comunes o diferencias se observan entre muestras?<br>
+> ¿Qué mejoras específicas se observan en los reportes de FastQC después del filtrado en términos de calidad de lectura, presencia de adaptadores y distribución de longitudes, y qué tan efectivas fueron estas mejoras para la muestra analizada?
+>
+> ¿Cómo se comparan las métricas globales antes y después del filtrado en el informe consolidado de CAPTUS (e.g., calidad promedio, longitud de lectura, contenido GC, tasa de duplicación) y qué patrones comunes o diferencias se observan entre muestras?
+>
 > ¿Qué ventajas ofrece el reporte gráfico de CAPTUS frente a los reportes individuales de FastQC para interpretar resultados a escala de experimento completo?
 
 * Para guiar tu interpretación de los resultados, consulta la [documentación oficial del módulo clean](https://www.google.com/url?q=https%3A%2F%2Fedgardomortiz.github.io%2Fcaptus.docs%2Fassembly%2Fclean%2Freport%2F).
@@ -165,7 +167,8 @@ Este proceso realizará el proceso de ensamblado _de novo_ con base en máximo 1
 
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de ensamblado:
 
-> ¿Cómo varía la calidad del ensamblaje (número y longitud de contigs, N50, cobertura, contenido GC ...) entre muestras, y cómo se relacionan estas métricas con los resultados previos del control de calidad de lecturas?<br>
+> ¿Cómo varía la calidad del ensamblaje (número y longitud de contigs, N50, cobertura, contenido GC ...) entre muestras, y cómo se relacionan estas métricas con los resultados previos del control de calidad de lecturas?
+>
 > ¿Existen muestras cuyo ensamblaje fue claramente deficiente? Si es así, ¿qué factores en los datos de entrada podrían explicarlo (lecturas de baja calidad, baja cobertura, alta duplicación, etc.)?
 
 
@@ -181,9 +184,12 @@ Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias 
 
 -Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de extracción:
 
-> ¿Cómo se valida la presencia de los 333 genes de referencia en los reportes generados?<br>
-> ¿Todos los genes de referencias se recuperaron en todas las especies (muestras) incluidas en el análisis? En caso que no, ¿por qué algunos genes no se recuperaron en todas las muestras?<br>
-> ¿Qué significa un alto porcentaje de identidad en la búsqueda de genes?<br>
+> ¿Cómo se valida la presencia de los 333 genes de referencia en los reportes generados?
+>
+> ¿Todos los genes de referencia se recuperaron en todas las especies (muestras) incluidas en el análisis? En caso que no, ¿por qué algunos genes no se recuperaron en todas las muestras?
+>
+> ¿Qué significa un alto porcentaje de identidad en la búsqueda de genes?
+>
 > ¿Qué significa la métrica Total hits (copies) y qué importancia tiene conocer esto para la inferencia filogenética?
 
 
@@ -261,13 +267,18 @@ Esto generará una nueva carpeta llamada `05_trees` con los archivos de salida d
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia de árboles de genes:
 
 > **Escoja 5 árboles (loci) y responda**:
-
-> ¿Cuántos sitios informativos, constantes y singletons tiene cada alineamiento?<br>
-> ¿Qué modelo de sustitución fue seleccionado para cada locus?<br>
-> ¿Cuál es el valor de likelihood del árbol de cada locus?<br>
-> ¿Cuántas terminales tiene cada árbol y cuál es el número medio de parálogos por locus?<br>
-> ¿Por qué hay diferente número de terminales entre los árboles obtenido?<br>
-> ¿Por qué hay árboles con mayor número de terminales que el número de muestras incluidas en el análisis?<br>
+>
+> ¿Cuántos sitios informativos, constantes y singletons tiene cada alineamiento?
+>
+> ¿Qué modelo de sustitución fue seleccionado para cada locus?
+>
+> ¿Cuál es el valor de likelihood del árbol de cada locus?
+>
+> ¿Cuántas terminales tiene cada árbol y cuál es el número medio de parálogos por locus?
+>
+> ¿Por qué hay diferente número de terminales entre los árboles obtenido?
+>
+> ¿Por qué hay árboles con mayor número de terminales que el número de muestras incluidas en el análisis?
 
 
 
@@ -350,9 +361,13 @@ Visualiza los árboles de genes y el árbol de especie inferidos utilizando **Fi
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia del árbol de especies:
 
 > ¿Qué diferencias hay entre las topologías de los árboles de genes y el árbol de especies?
+>
 > ¿Qué factores pueden generar discordancias entre los árboles génicos y el árbol de especies?
+>
 > ¿Qué significa el soporte basado en frecuencia de cuartetos?
+>
 > ¿Qué factores pueden afectar los valores de soporte en el árbol de especies?
+>
 > ¿Es posible inferir procesos evolutivos con base en los valores de soporte basado en frecuencia de cuartetos?
 
 - Finalmente, dibuje el árbol de especies obtenido e incluya sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
