@@ -102,43 +102,6 @@ SRR12282967   Bro_par_amp_381
 
    - Descarga las secuencias usando este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/download_fastq.sh). Baja el archivo del script y guárdalo en tu carpeta de trabajo.
 
-Este es el contenido del script:
-
-```bash
-     #!/bin/bash
-
-     # Verifica si el archivo accesiones.txt existe
-     if [[ ! -f "accesiones.txt" ]]; then
-         echo "Error: No se encontró accesiones.txt"
-         exit 1
-     fi
-
-     # Crear un directorio para los archivos descargados
-     mkdir -p 00_raw_reads
-     cd 00_raw_reads
-
-     # Leer accesiones.txt línea por línea
-     while IFS=$'\t' read -r ACC NEW_NAME; do
-         echo "Descargando $ACC y renombrándolo como $NEW_NAME"
-
-     # Descargar archivos FASTQ con fastq-dump
-     fastq-dump --split-files --gzip "$ACC"
-
-     # Verificar si los archivos se descargaron correctamente
-     if [[ -f "${ACC}_1.fastq.gz" && -f "${ACC}_2.fastq.gz" ]]; then
-             # Renombrar los archivos según accesiones.txt
-             mv "${ACC}_1.fastq.gz" "${NEW_NAME}_R1.fq.gz"
-             mv "${ACC}_2.fastq.gz" "${NEW_NAME}_R2.fq.gz"
-             echo "Archivos renombrados: ${NEW_NAME}_R1.fq.gz y ${NEW_NAME}_R2.fq.gz"
-     else
-             echo "Advertencia: No se encontraron archivos para $ACC"
-     fi
-     done < ../accesiones.txt  # Leer el archivo desde el directorio padre
-
-     echo "Descarga y renombrado completados."
-
-```
-
 Una vez hayas bajado el script ejecútalo con en siguiente comando:
 
 ```bash
@@ -200,26 +163,43 @@ captus assemble -r 01_clean_reads --sample_reads_target 1_000_000
 
 Este proceso realizará el proceso de ensamblado _de novo_ con base en máximo 1 millón de reads (este submuestreo se realiza en este ejercicio para disminuir el tiempo computacional). Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dento de la carpeta `02_assemblies`).
 
+- Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de ensamblado:
+
+> ¿Cómo varía la calidad del ensamblaje (número y longitud de contigs, N50, cobertura, contenido GC ...) entre muestras, y cómo se relacionan estas métricas con los resultados previos del control de calidad de lecturas?<br>
+> ¿Existen muestras cuyo ensamblaje fue claramente deficiente? Si es así, ¿qué factores en los datos de entrada podrían explicarlo (lecturas de baja calidad, baja cobertura, alta duplicación, etc.)?
+
+
 ### **2.3 Extracción de genes de interés**
 
 Usamos **Captus extract** para recuperar los genes de interés usando secuencias de referencia que puedes encontrar en el archivo [artocarpus_333genes.fasta](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/artocarpus_333genes.fasta) los cuales fueron identificados en el estudio de [Gardner et al. (2016)](https://doi.org/10.3732/apps.1600017). Baja el archivo y guárdalo en tu carpeta de trabajo.
 
 ```bash
-captus extract -a 02_assemblies -n 333genes.fasta
+captus extract -a 02_assemblies -d 333genes.fasta
 ```
 
 Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los loci de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
 
+-Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de extracción:
+
+> ¿Cómo se valida la presencia de los 333 genes de referencia en los reportes generados?<br>
+> ¿Todos los genes de referencias se recuperaron en todas las especies (muestras) incluidas en el análisis? En caso que no, ¿por qué algunos genes no se recuperaron en todas las muestras?<br>
+> ¿Qué significa un alto porcentaje de identidad en la búsqueda de genes?<br>
+> ¿Qué significa la métrica Total hits (copies) y qué importancia tiene conocer esto para la inferencia filogenética?
+
 
 ### **2.4 Alineamiento de genes**
 
-Usamos **Captus align** para alinear las secuencias extraidas:
+Usamos **Captus align** para alinear las secuencias extraídas:
 
 ```bash
 captus align -e 03_extractions
 ```
 
 Esto generará alineamientos en la carpeta `04_alignments`. Examina el reporte del proceso de alineamiento abriendo en tu explorador el archivo `captus-align_report.html` (lo vas a encontrar dentro de la carpeta `04_alignments`).
+
+- Usa esta pregunta guía para la presentación y discusión de los resultados del proceso de alineamiento:
+
+> ¿Cómo se evalúa la calidad del alineamiento en los reportes .html?
 
 
 ---
@@ -277,6 +257,19 @@ bash run_iqtree.sh
 ```
 
 Esto generará una nueva carpeta llamada `05_trees` con los archivos de salida del análisis filogenético para cada locus. Explore el contenido de los diferentes archivos de salida.
+
+- Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia de árboles de genes:
+
+> **Escoja 5 árboles (loci) y responda**:
+
+> ¿Cuántos sitios informativos, constantes y singletons tiene cada alineamiento?<br>
+> ¿Qué modelo de sustitución fue seleccionado para cada locus?<br>
+> ¿Cuál es el valor de likelihood del árbol de cada locus?<br>
+> ¿Cuántas terminales tiene cada árbol y cuál es el número medio de parálogos por locus?<br>
+> ¿Por qué hay diferente número de terminales entre los árboles obtenido?<br>
+> ¿Por qué hay árboles con mayor número de terminales que el número de muestras incluidas en el análisis?<br>
+
+
 
 ---
 
@@ -353,6 +346,17 @@ bash run_astral-pro3.sh
 ## **5️⃣ Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
 
 Visualiza los árboles de genes y el árbol de especie inferidos utilizando **FigTree** y examina los valores de soporte en el archivo `freqQuad.csv`.
+
+- Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia del árbol de especies:
+
+> ¿Qué diferencias hay entre las topologías de los árboles de genes y el árbol de especies?
+> ¿Qué factores pueden generar discordancias entre los árboles génicos y el árbol de especies?
+> ¿Qué significa el soporte basado en frecuencia de cuartetos?
+> ¿Qué factores pueden afectar los valores de soporte en el árbol de especies?
+> ¿Es posible inferir procesos evolutivos con base en los valores de soporte basado en frecuencia de cuartetos?
+
+- Finalmente, dibuje el árbol de especies obtenido e incluya sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
+
 
 ---
 
