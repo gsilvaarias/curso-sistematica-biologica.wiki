@@ -227,37 +227,8 @@ cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
 
 Con los alineamientos obtenidos para los loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh) (bájelo y guárdelo con el nombre `run_iqtree.sh` en la carpeta de trabajo):
 
-- Contenido del script:
-```bash
-#!/bin/bash
-
-# Directorio base donde están los archivos fasta con los alineamientos
-INPUT_DIR="04_alignments/03_trimmed/04_unfiltered/01_coding_NUC/02_NT/"
-# Directorio base donde quedan los archivos de salida de iqtree
-OUTPUT_DIR="05_trees/"
-
-# Verifica si la carpeta de salida existe, si no, la crea
-if [[ ! -d "$OUTPUT_DIR" ]]; then
-    echo "Creando directorio de salida: $OUTPUT_DIR"
-    mkdir -p "$OUTPUT_DIR"
-fi
-
-# Recorre todos los archivos dentro del directorio de alineamientos
-for FILE_PATH in "$INPUT_DIR"*.fna; do
-    FILE=$(basename "$FILE_PATH")  # Extrae solo el nombre del archivo
-    
-    echo "Procesando alineamiento en $FILE"
-    
-    # Ejecuta IQ-TREE en el archivo correspondiente
-    ./iqtree2 -s "$FILE_PATH" -B 1000 -pre "$OUTPUT_DIR${FILE%.fna}"  # Quita la extensión .fna para evitar duplicaciones
-    
-    echo "Análisis completado para $FILE"
-done
-
-echo "Todos los análisis han finalizado."
-```
-
 Una vez tengas el script guardado en la carpeta de trabajo ejecútalo en la terminal con el comando:
+
 ```bash
 bash run_iqtree.sh
 ```
@@ -293,6 +264,7 @@ Usaremos `ASTRAL-Pro 3` para construir un **árbol de especies** con soporte bas
 [Accurate Species Tree EstimatoR (`ASTER`)](https://github.com/chaoszhang/ASTER) contiene una familia de algoritmos de optimización para la inferencia de árboles de especies que incluye `ASTRAL-Pro 3`.
 
 Para iniciar baje el archivo correspondiente para su sistema operativo, descomprima el archivo obtenido y siga las instrucciones indicadas [aquí](https://github.com/chaoszhang/ASTER?tab=readme-ov-file#installation). Puede hacer el proceso directamente desde la terminal ejecutando (uno a uno) los siguientes comandos:
+
 ```bash
 wget https://github.com/chaoszhang/ASTER/archive/refs/heads/Linux.zip
 unzip ASTER-Linux.zip
@@ -308,46 +280,8 @@ A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos infer
 
 Realice el proceso ejecutando este este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_astral-pro3.sh) (bájelo y guárdelo con el nombre `run_astral-pro3.sh` en la carpeta de trabajo):
 
-- Contenido del script:
-```bash
-#!/bin/bash
-
-# Directorio donde están los archivos de árboles generados con IQ-TREE
-INPUT_DIR="05_trees/"
-OUTPUT_DIR="06_species_tree"
-
-# Verifica si la carpeta de salida existe, si no, la crea
-if [[ ! -d "$OUTPUT_DIR" ]]; then
-    echo "Creando directorio de salida: $OUTPUT_DIR"
-    mkdir -p "$OUTPUT_DIR"
-fi
-
-# Archivo donde se concatenarán los árboles génicos
-GENE_TREES_FILE="$OUTPUT_DIR/gene_trees.tre"
-
-# Vacía el archivo antes de empezar (si ya existe)
-> "$GENE_TREES_FILE"
-
-# Recorre los archivos .treefile en el directorio de IQ-TREE y los concatena
-for TREE_FILE in "$INPUT_DIR"*.treefile; do
-    if [[ -f "$TREE_FILE" ]]; then
-        cat "$TREE_FILE" >> "$GENE_TREES_FILE"
-        echo "" >> "$GENE_TREES_FILE"  # Asegura un salto de línea entre árboles
-    fi
-done
-
-echo "Árboles génicos concatenados en $GENE_TREES_FILE"
-
-# generar archivo mapping.txt
-python get_tree_tips.py
-
-# Ejecuta ASTRAL-Pro 3 en C++ para inferir el árbol de especies
-./astral-pro3 -i "$GENE_TREES_FILE" -o "$OUTPUT_DIR/species_tree.tre" -a mapping.txt -u 3
-
-echo "Análisis completado. Árbol de especies guardado en $OUTPUT_DIR/species_tree.tre"
-```
-
 Una vez tengas el script guardado en la carpeta de trabajo ejecútalo en la terminal con el comando:
+
 ```bash
 bash run_astral-pro3.sh
 ```
