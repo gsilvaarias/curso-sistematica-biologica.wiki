@@ -307,16 +307,6 @@ Finalmente, dibuja el árbol de especies obtenido e incluya sobre cada nodo una 
 
 ---
 
-## **Informe de la Práctica de Filogenómica**
-
-Trabajando en parejas preparen un informe que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las preguntas planteadas en cada paso de la práctica.
-
-La estructura del informe debe incluir una breve **introducción**, una sección de **métodos y resultados unificada** (esta debe la sección más desarrollada del informe), una breve **discusión** final y una sección de **referencias** para la literatura citada en el texto.
-
-La sección de **métodos y resultados** debe incluir las líneas de comando ejecutadas para cada paso y las salidas y resultados relevantes. También pueden incluir las tablas y figuras (incluyendo capturas de pantalla) que sirvan para sintetizar y representar los resultados obtenidos. Esta sección debe incluir descripciones de los procesos realizados justificando las opciones incluidas en cada comando y las descripciones de los resultados obtenidos.
-
----
-
 ## **5. Referencias**
 
 - Ortiz EM, Höwener A, Shigita G, Raza M, Maurin O, Zuntini A, Forest F, Baker WJ and Schaefer H (2024). A novel phylogenomics pipeline reveals complex pattern of reticulate evolution in Cucurbitales. bioRxiv. DOI: [https://doi.org/10.1101/2023.10.27.564367](https://www.google.com/url?q=https%3A%2F%2Fdoi.org%2F10.1101%2F2023.10.27.564367)
@@ -325,5 +315,14 @@ La sección de **métodos y resultados** debe incluir las líneas de comando eje
 
 - Zhang C, Rabiee M, Sayyari E and Mirarab S (2020). ASTRAL-Pro: Quartet-based species-tree inference despite paralogy. Molecular Biology and Evolution. DOI: [https://doi.org/10.1093/molbev/msaa139](https://www.google.com/url?q=https%3A%2F%2Fdoi.org%2F10.1093%2Fmolbev%2Fmsaa139)
 
+---
+
+# **Informe de la Práctica de Filogenómica**
+
+Trabajando en parejas preparen un informe que muestre los resultados obtenidos en cada paso y respondan de forma breve y precisa las preguntas planteadas en cada paso de la práctica.
+
+La estructura del informe debe incluir una breve **introducción**, una sección de **métodos y resultados unificada** (esta debe la sección más desarrollada del informe), una breve **discusión** final y una sección de **referencias** para la literatura citada en el texto.
+
+La sección de **métodos y resultados** debe incluir las líneas de comando ejecutadas para cada paso y las salidas y resultados relevantes. También pueden incluir las tablas y figuras (incluyendo capturas de pantalla) que sirvan para sintetizar y representar los resultados obtenidos. Esta sección debe incluir descripciones de los procesos realizados justificando las opciones incluidas en cada comando y las descripciones de los resultados obtenidos.
 
 
