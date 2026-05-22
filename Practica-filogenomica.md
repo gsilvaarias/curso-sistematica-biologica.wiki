@@ -79,22 +79,17 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 
 - Lista de accesiones seleccionadas:
      
-Consulta el artículo [Gardner et al. (2021)](https://doi.org/10.1002/tax.12503) y busca la sección del artículo donde se encuentra la información de los códigos de accesión. Selecciona 10 especies y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
+Consulta el artículo [Gardner et al. (2023)](https://doi.org/10.1073/pnas.2222035120) y busca donde se encuentra la información de los códigos de accesión. Selecciona 10 especies y haz una lista con los códigos de accesión de las muestras seleccionadas y sus respectivos IDs separados por tabulaciones. Guarda esta información en un archivo de texto llamado `accesiones.txt`.
 
 📌 Estructura esperada de `accesiones.txt`
 
 Debe contener dos columnas separadas por tabulación y terminar con una linea vacía al final:
 ```
-SRR12283029   Bro_gau_332
-SRR12282977   Bro_gla_138
-SRR12282974   Bro_gui_545
-SRR12282972   Bro_gui_525
-SRR13089488   Bro_lac_138
-SRR12282971   Bro_lac_220
-SRR12282970   Bro_lon_404
-SRR12282969   Bro_mul_250
-SRR12282963   Bro_oli_364
-SRR12282967   Bro_par_amp_381
+SRR00000000   Especie_001
+SRR11111111   Especie_002
+SRR22222222   Especie_003
+SRR33333333   Especie_004
+SRR44444444   Especie_005
 ```
     Columna 1: Número de accesión de NCBI.
     Columna 2: Nombre deseado para los archivos descargados.
