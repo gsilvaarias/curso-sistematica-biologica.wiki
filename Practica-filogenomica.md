@@ -36,28 +36,13 @@ wsl --update
 2. Descargar e instalar Micromamba
 
 ```bash
-cd ~/Downloads
-curl -L https://micro.mamba.pm/api/micromamba/linux-64/latest -o micromamba.tar.bz2
-tar -xvjf micromamba.tar.bz2 -C ~/
+"${SHELL}" <(curl -L micro.mamba.pm/install.sh)
 ```
 
-3. Añadir Micromamba al PATH
-```bash
-mkdir -p ~/.local/bin
-ln -s ~/bin/micromamba ~/.local/bin/micromamba
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-4. Inicializar Micromamba en el shell
-```bash
-micromamba shell init -s bash -p ~/micromamba
-source ~/.bashrc
-```
 
 ---
 
-## **1️⃣ Descarga de datos de secuencias**
+## **1. Descarga de datos de secuencias**
 
 Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump**, una herramienta del paquete **SRA Toolkit**.
 
