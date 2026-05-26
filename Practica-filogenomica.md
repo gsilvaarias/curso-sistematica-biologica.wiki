@@ -55,9 +55,9 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 1. **Crear un ambiente con SRA Toolkit** y activarlo:
 
    ```bash
-   conda create -n sra-tools -c bioconda sra-tools
+   micromamba create -n sra-tools -c bioconda sra-tools
 
-   conda activate sra-tools
+   micromamba activate sra-tools
    ```
 
 2. **Descargar los archivos FASTQ**
@@ -93,7 +93,7 @@ Este proceso generará archivos `.fq.gz` para cada accesión descargada con los 
 Una vez terminado el proceso de bajar las secuencias en tu equipo y hayas verificado que los archivos `.fq.gz` están completos en la carpeta desactiva el ambiente de `sra-tools`:
 
 ```bash
-conda deactivate
+micromamba deactivate
 ```
 
 
