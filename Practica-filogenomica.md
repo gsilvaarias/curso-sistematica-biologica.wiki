@@ -52,10 +52,10 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 
 ### **Pasos:**
 
-1. **Crear un ambiente con SRA Toolkit** y activarlo:
+1. **Crear un ambiente con SRA Toolkit** (incluyendo pigz) y activarlo:
 
    ```bash
-   micromamba create -n sra-tools -c bioconda sra-tools
+   micromamba create -n sra-tools -c bioconda sra-tools pigz
 
    micromamba activate sra-tools
    ```
