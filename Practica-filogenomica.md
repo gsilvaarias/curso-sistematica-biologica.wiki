@@ -44,7 +44,7 @@ wsl --update
 
 ## **1. Descarga de datos de secuencias**
 
-Para obtener los datos de secuencias de lectura corta, utilizaremos **fastq-dump**, una herramienta del paquete **SRA Toolkit**.
+Para obtener los datos de secuencias de lectura corta, utilizaremos **fasterq-dump**, una herramienta del paquete **SRA Toolkit**.
 
 `SRA Toolkit` es un conjunto de herramientas proporcionado por el National Center for Biotechnology Information (NCBI) que permite descargar y manipular datos del Sequence Read Archive (SRA). Este programa es esencial para obtener las secuencias crudas necesarias para los análisis propuestos en esta práctica.
 
@@ -101,7 +101,7 @@ micromamba deactivate
 
 ---
 
-## **2️⃣ Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
+## **2. Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
 
 `CAPTUS` es un pipeline automatizado diseñado para ensamblar de novo secuencias génicas objetivo a partir de datos crudos en formato FASTQ, especialmente útil en estudios de filogenómica. Integra herramientas para control de calidad, ensamblaje, extracción de ortólogos y alineamiento múltiple, facilitando un flujo reproducible desde la obtención/descarga de datos crudos hasta la obtención de matrices filogenéticas listas para análisis. Es compatible con datos provenientes de bibliotecas basadas en captura por hibridación (target enrichment), transcriptomas o secuenciación de genoma completo, adaptándose a estudios desde la escala poblacional a filogenética profunda (Ortiz et al. 2023).
 
