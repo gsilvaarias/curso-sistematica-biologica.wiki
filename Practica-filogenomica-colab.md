@@ -131,7 +131,7 @@ Este proceso generará archivos `.fq.gz` para cada accesión descargada con los 
 Crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias, siguiendo los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) para Linux:
 
 ```python
-!conda create -y -n captus -c bioconda -c conda-forge captus
+!conda create -y -n captus -c bioconda -c conda-forge captus bbmap=39.52
 !conda run -n captus captus --version
 ```
 
