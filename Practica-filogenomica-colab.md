@@ -80,7 +80,7 @@ El NCBI es una institución que proporciona acceso a bases de datos biológicas,
 1. **Crear un ambiente con SRA Toolkit** (incluyendo pigz):
 
    ```python
-   !conda create -y -n sra-tools -c conda-forge -c bioconda sra-tools pigz
+   !conda create -y -n sra-tools -c conda-forge -c bioconda sra-tools pigz parallel
    ```
 
 2. **Descargar los archivos FASTQ**
