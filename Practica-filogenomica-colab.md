@@ -303,10 +303,10 @@ Para cada uno de los loci alineados, usaremos **IQ-TREE** para inferir árboles 
 Descarga la versión para Linux desde [http://www.iqtree.org/#download](http://www.iqtree.org/#download), descomprime el archivo y copia el ejecutable `iqtree2` (carpeta `bin`) en la carpeta de trabajo:
 
 ```python
-!wget -q https://github.com/iqtree/iqtree2/releases/download/v2.4.0/iqtree-2.4.0-Linux-intel.tar.gz
-!tar -xf iqtree-2.4.0-Linux-intel.tar.gz
-!cp iqtree-2.4.0-Linux-intel/bin/iqtree2 iqtree2
-!chmod +x iqtree2
+!wget -q https://github.com/iqtree/iqtree3/releases/download/v3.1.4/iqtree-3.1.4-Linux-intel.tar.gz
+!tar -xf iqtree-3.1.4-Linux-intel.tar.gz
+!cp iqtree-3.1.4-Linux-intel/bin/iqtree3 iqtree3
+!chmod +x iqtree3
 ```
 
 ### **4.2 Obtener árboles de genes**
