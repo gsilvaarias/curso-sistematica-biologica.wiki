@@ -236,7 +236,7 @@ Usamos **Captus extract** para recuperar los genes de interés usando las secuen
 Puedes bajarlo directamente a la carpeta de trabajo con:
 
 ```python
-!wget -q https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/target_genes.fa
+!wget -q https://raw.githubusercontent.com/gsilvaarias/curso-sistematica-biologica/refs/heads/main/target_genes.fa
 ```
 Y ejecutar el módulo extract con el siguiente comando:
 
