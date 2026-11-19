@@ -216,7 +216,7 @@ Adicionalmente, selecciona una muestra específica y analiza en detalle los repo
 Usamos **Captus assemble** para ensamblar las secuencias en contigs:
 
 ```python
-!conda run --live-stream -n captus captus assemble -r 01_clean_reads --sample_reads_target 800_000
+!conda run --live-stream -n captus captus assemble -r 01_clean_reads
 ```
 
 Como las lecturas ya fueron submuestreadas a 800.000 pares por muestra, esta opción no elimina lecturas adicionales; se mantiene de forma explícita para dejar registrado en la línea de comando el número máximo de lecturas usado en el ensamblado. Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-assemble_report.html` (lo vas a encontrar dentro de la carpeta `02_assemblies`).
@@ -241,7 +241,7 @@ Puedes bajarlo directamente a la carpeta de trabajo con:
 Y ejecutar el módulo extract con el siguiente comando:
 
 ```python
-!conda run --live-stream -n captus captus extract -a 02_assemblies -d rosaceae_refs.fa
+!conda run --live-stream -n captus captus extract -a 02_assemblies -d target_genes.fa
 ```
 
 Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los loci de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
