@@ -4,7 +4,7 @@
 
 ## **Objetivo**
 
-En esta práctica, aprenderás los pasos principales para hacer inferencia filogenética con datos genómicos. Estos pasos incluyen obtener datos genómicos (para esta práctica será a partir de bases de datos públicas), realizar control de calidad, ensamblar secuencias a partir de datos de lecturas cortas (Illumina), extraer los loci de interés, alinear secuencias, inferir árboles de genes y construir un árbol de especies con soporte basado en frecuencia de cuartetos.
+En esta práctica, aprenderás los pasos principales para hacer inferencia filogenética con datos genómicos. Estos pasos incluyen obtener datos genómicos (para esta práctica será a partir de bases de datos públicas), submuestrear las lecturas, realizar control de calidad, ensamblar secuencias a partir de datos de lecturas cortas (Illumina), extraer los loci de interés, alinear secuencias, inferir árboles de genes y construir un árbol de especies con soporte basado en frecuencia de cuartetos.
 
 ---
 
@@ -93,13 +93,14 @@ Guarda esta información en un archivo de texto llamado `accesiones.txt` y súbe
 
 📌 Estructura esperada del archivo de texto `accesiones.txt`
 
-Debe contener dos columnas separadas por tabulación y terminar con una línea vacía al final:
+Debe contener dos columnas **separadas por tabulación**, **sin espacios** entre los nombres de las especies y terminar con una línea vacía al final:
 ```
 SRR00000000   Especie_001
 SRR11111111   Especie_002
 SRR22222222   Especie_003
 SRR33333333   Especie_004
 SRR44444444   Especie_005
+
 ```
     Columna 1: Número de accesión de las secuencias.
     Columna 2: Nombre deseado para los archivos descargados.
@@ -116,30 +117,80 @@ Ejecútalo dentro del ambiente `sra-tools`:
 !conda run --live-stream -n sra-tools bash download_fastq.sh
 ```
 
-Este proceso generará archivos `.fq.gz` para cada accesión descargada con los nombres apropiados para Captus (`_R1` y `_R2`) y los IDs deseados para cada muestra (especie). Verifica que los archivos `.fq.gz` estén completos en la carpeta antes de continuar.
+Este proceso generará archivos `.fq.gz` para cada accesión descargada con los nombres apropiados para Captus (`_R1` y `_R2`) y los IDs deseados para cada muestra (especie). Verifica que los archivos `.fq.gz` estén completos en la carpeta `00_raw_reads` antes de continuar.
 
 ---
 
-## **2. Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
+## **2. Submuestreo de las lecturas**
 
-`CAPTUS` es un pipeline automatizado diseñado para ensamblar de novo secuencias génicas objetivo a partir de datos crudos en formato FASTQ, especialmente útil en estudios de filogenómica. Integra herramientas para control de calidad, ensamblaje, extracción de ortólogos y alineamiento múltiple, facilitando un flujo reproducible desde la obtención/descarga de datos crudos hasta la obtención de matrices filogenéticas listas para análisis. Es compatible con datos provenientes de bibliotecas basadas en captura por hibridación (target enrichment), transcriptomas o secuenciación de genoma completo, adaptándose a estudios desde la escala poblacional a filogenética profunda (Ortiz et al. 2023).
+Las muestras descargadas del SRA tienen profundidades de secuenciación muy distintas entre sí (desde unos pocos millones hasta decenas de millones de lecturas). Antes de iniciar el análisis vamos a tomar al azar un subconjunto de **800.000 pares de lecturas por muestra**. Esto cumple dos propósitos:
 
-- Documentación completa: [https://edgardomortiz.github.io/captus.docs/](https://edgardomortiz.github.io/captus.docs/)
+- **Reducir el tiempo de cómputo**, de modo que todos los pasos puedan correrse en la sesión gratuita de Colab.
+- **Homogenizar el esfuerzo de secuenciación entre muestras**, para que las diferencias que observemos más adelante (en el ensamblado, la extracción y los alineamientos) no se expliquen simplemente porque unas muestras tienen muchas más lecturas que otras.
 
-### **Instalar Captus**
+Usaremos `reformat.sh`, una de las herramientas de **BBTools** (BBMap), el mismo paquete que `CAPTUS` emplea internamente para el control de calidad de las lecturas. Como BBTools se instala junto con Captus, no necesitamos crear un ambiente adicional: creamos aquí el ambiente `captus`, que usaremos tanto para el submuestreo como para todos los pasos de la sección 3.
 
-Crea un nuevo ambiente de conda con la instalación de captus y todas sus dependencias, siguiendo los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) para Linux:
+Crea el ambiente de conda con la instalación de Captus y todas sus dependencias, siguiendo los [comandos recomendados en el repositorio de captus](https://github.com/edgardomortiz/Captus?tab=readme-ov-file#installation) para Linux, y verifica que la instalación quedó correcta:
 
 ```python
 !conda create -y -n captus -c bioconda -c conda-forge captus bbmap=39.52
 !conda run -n captus captus --version
 ```
 
-### **2.1 Control de calidad de las lecturas**
+El submuestreo debe hacerse **manteniendo el emparejamiento** de las lecturas: cada lectura _forward_ (`R1`) seleccionada debe ir acompañada de su respectiva lectura _reverse_ (`R2`). `reformat.sh` se encarga de esto automáticamente cuando se le entregan los dos archivos del par (`in1=` e `in2=`), de manera que las lecturas seleccionadas se mantienen sincronizadas en los archivos de salida. La opción `samplereadstarget=800000` fija el número de pares de lecturas que queremos conservar.
+
+La siguiente celda guarda los archivos completos en `00_raw_reads_full` (como respaldo) y deja los archivos submuestreados en `00_raw_reads`, que es la carpeta de entrada que usaremos en el paso siguiente:
+
+```bash
+%%bash
+mkdir -p 00_raw_reads_full 00_raw_reads
+mv 00_raw_reads/*.fq.gz 00_raw_reads_full/
+
+for R1 in 00_raw_reads_full/*_R1.fq.gz; do
+  SAMPLE=$(basename "$R1" _R1.fq.gz)
+  conda run --live-stream -n captus reformat.sh \
+    in1="$R1" \
+    in2="00_raw_reads_full/${SAMPLE}_R2.fq.gz" \
+    out1="00_raw_reads/${SAMPLE}_R1.fq.gz" \
+    out2="00_raw_reads/${SAMPLE}_R2.fq.gz" \
+    samplereadstarget=800000 overwrite=t
+  echo "${SAMPLE}: submuestreo terminado"
+done
+```
+
+En la salida de cada ejecución, `reformat.sh` informa el número de lecturas y bases de entrada y de salida, dato que puedes usar para documentar el submuestreo en el informe.
+
+📌 **Sobre la reproducibilidad del submuestreo (opcional).** El muestreo de las lecturas es aleatorio, por lo que si repites el comando obtendrás un subconjunto distinto de lecturas y, en consecuencia, ensamblados, alineamientos y árboles ligeramente diferentes. Si quieres que el proceso sea **exactamente reproducible** —es decir, que tú mismo u otra persona pueda repetir el análisis y obtener los mismos archivos— puedes fijar la semilla del generador de números aleatorios agregando la opción `sampleseed=100` (o cualquier otro número) al comando anterior. Fijar la semilla y reportarla en los métodos es una buena práctica en análisis genómicos, porque permite distinguir las diferencias biológicas o metodológicas reales de las que solo se deben al azar del muestreo.
+
+Verifica el resultado contando las lecturas de los archivos submuestreados (cada lectura ocupa 4 líneas en formato FASTQ, por lo que el número de líneas dividido en 4 corresponde al número de lecturas):
+
+```bash
+%%bash
+for FQ in 00_raw_reads/*.fq.gz; do
+  echo -n "$FQ "
+  echo $(( $(zcat "$FQ" | wc -l) / 4 ))
+done
+```
+
+📌 Si una muestra tiene menos de 800.000 pares de lecturas, `reformat.sh` entrega todas las lecturas disponibles sin generar error; en ese caso el archivo tendrá menos lecturas que el objetivo. Registra este dato, porque es útil para interpretar los resultados de los pasos siguientes.
+
+---
+
+## **3. Control de calidad, ensamblado, extracción y alineamiento de genes con Captus**
+
+`CAPTUS` es un pipeline automatizado diseñado para ensamblar de novo secuencias génicas objetivo a partir de datos crudos en formato FASTQ, especialmente útil en estudios de filogenómica. Integra herramientas para control de calidad, ensamblaje, extracción de ortólogos y alineamiento múltiple, facilitando un flujo reproducible desde la obtención/descarga de datos crudos hasta la obtención de matrices filogenéticas listas para análisis. Es compatible con datos provenientes de bibliotecas basadas en captura por hibridación (target enrichment), transcriptomas o secuenciación de genoma completo, adaptándose a estudios desde la escala poblacional a filogenética profunda (Ortiz et al. 2023).
+
+- Documentación completa: [https://edgardomortiz.github.io/captus.docs/](https://edgardomortiz.github.io/captus.docs/)
+
+El ambiente `captus` ya fue creado en la sección 2 (submuestreo), así que todos los módulos de esta sección se ejecutan desde ese mismo ambiente con `conda run -n captus`. Si la sesión de Colab se desconectó o reinició, vuelve a ejecutar la celda de instalación de la sección 2 antes de continuar.
+
+Captus está organizado en módulos que se ejecutan de forma consecutiva (`clean`, `assemble`, `extract` y `align`), y cada uno toma como entrada la carpeta de salida del módulo anterior.
+
+### **3.1 Control de calidad de las lecturas**
 
 A continuación, se procede al control de calidad de las lecturas crudas. Para ello, utiliza el módulo `clean` de `CAPTUS`, que permite realizar de forma automatizada el filtrado, recorte y evaluación de calidad de las secuencias en formato `.fastq.gz`.
 
-Para ejecutar el proceso, asegúrate de indicar correctamente la ruta de la carpeta que contiene los archivos de lecturas crudas descargados y comprimidos (`00_raw_reads`). El módulo identificará automáticamente los pares de archivos correspondientes a cada muestra (sufijos `_R1.fastq.gz` y `_R2.fastq.gz`) y aplicará los filtros de calidad establecidos por defecto o definidos por el usuario.
+Para ejecutar el proceso, asegúrate de indicar correctamente la ruta de la carpeta que contiene los archivos de lecturas submuestreados y comprimidos (`00_raw_reads`). El módulo identificará automáticamente los pares de archivos correspondientes a cada muestra (sufijos `_R1.fastq.gz` y `_R2.fastq.gz`) y aplicará los filtros de calidad establecidos por defecto o definidos por el usuario.
 
 ```python
 !conda run --live-stream -n captus captus clean -r 00_raw_reads
@@ -160,7 +211,7 @@ Adicionalmente, selecciona una muestra específica y analiza en detalle los repo
 * Para guiar tu interpretación de los resultados, consulta la [documentación oficial del módulo clean](https://edgardomortiz.github.io/captus.docs/assembly/clean/report/).
 
 
-### **2.2 Ensamblado de novo**
+### **3.2 Ensamblado de novo**
 
 Usamos **Captus assemble** para ensamblar las secuencias en contigs:
 
@@ -168,21 +219,29 @@ Usamos **Captus assemble** para ensamblar las secuencias en contigs:
 !conda run --live-stream -n captus captus assemble -r 01_clean_reads --sample_reads_target 800_000
 ```
 
-Este proceso realizará el ensamblado _de novo_ con base en máximo 800.000 reads (este submuestreo se realiza en este ejercicio para disminuir el tiempo computacional). Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-assemble_report.html` (lo vas a encontrar dentro de la carpeta `02_assemblies`).
+Como las lecturas ya fueron submuestreadas a 800.000 pares por muestra, esta opción no elimina lecturas adicionales; se mantiene de forma explícita para dejar registrado en la línea de comando el número máximo de lecturas usado en el ensamblado. Este proceso generará archivos ensamblados en la carpeta `02_assemblies`. Examina el reporte del proceso de ensamblado abriendo en tu explorador el archivo `captus-assemble_report.html` (lo vas a encontrar dentro de la carpeta `02_assemblies`).
 
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de ensamblado:
 
 > ¿Cómo varía la calidad del ensamblaje (número y longitud de contigs, N50, cobertura, contenido GC ...) entre muestras, y cómo se relacionan estas métricas con los resultados previos del control de calidad de lecturas?
 >
 > ¿Existen muestras cuyo ensamblaje fue claramente deficiente? Si es así, ¿qué factores en los datos de entrada podrían explicarlo (lecturas de baja calidad, baja cobertura, alta duplicación, etc.)?
+>
+> Dado que todas las muestras partieron del mismo número de lecturas, ¿qué otros factores pueden explicar las diferencias observadas en el ensamblado entre muestras?
 
 
-### **2.3 Extracción de genes de interés**
+### **3.3 Extracción de genes de interés**
 
-Usamos **Captus extract** para recuperar los genes de interés usando las secuencias de referencia del archivo `rosaceae_refs.fa`. Súbelo a la carpeta de trabajo de Colab.
+Usamos **Captus extract** para recuperar los genes de interés usando las secuencias de referencia del archivo `target_genes.fa`. 
+Puedes bajarlo directamente a la carpeta de trabajo con:
 
 ```python
-!conda run --live-stream -n captus captus extract -a 02_assemblies -n rosaceae_refs.fa
+!wget -q https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/target_genes.fa
+```
+Y ejecutar el módulo extract con el siguiente comando:
+
+```python
+!conda run --live-stream -n captus captus extract -a 02_assemblies -d rosaceae_refs.fa
 ```
 
 Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias extraídas del conjunto de contigs ensamblados para cada una de las muestras seleccionadas y cada uno de los loci de referencia. Examina el reporte del proceso de extracción abriendo en tu explorador el archivo `captus-extract_report.html` (lo vas a encontrar dentro de la carpeta `03_extractions`).
@@ -198,7 +257,7 @@ Esto generará archivos FASTA en la carpeta `03_extractions` con las secuencias 
 > ¿Qué significa la métrica Total hits (copies) y qué importancia tiene conocer esto para la inferencia filogenética?
 
 
-### **2.4 Alineamiento de genes**
+### **3.4 Alineamiento de genes**
 
 Usamos **Captus align** para alinear las secuencias extraídas:
 
@@ -208,20 +267,38 @@ Usamos **Captus align** para alinear las secuencias extraídas:
 
 Esto generará alineamientos en la carpeta `04_alignments`. Examina el reporte del proceso de alineamiento abriendo en tu explorador el archivo `captus-align_report.html` (lo vas a encontrar dentro de la carpeta `04_alignments`).
 
+Antes de responder las preguntas, explora la estructura de la carpeta `04_alignments` e identifica las subcarpetas que corresponden a las distintas **etapas del procesamiento** (alineamientos sin filtrar, alineamientos después de la remoción de parálogos y alineamientos recortados), así como los distintos **tipos de marcador** y **formatos de secuencia** (nucleótidos y aminoácidos) generados por Captus. El reporte `.html` presenta las métricas de cada alineamiento organizadas por etapa y por tipo de marcador, de modo que puedes comparar el efecto de cada filtro sobre el conjunto de datos.
+
+- Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de alineamiento:
+
+> ¿Cómo se evalúa la calidad del alineamiento en los reportes `.html`? ¿Qué métricas reporta Captus para cada alineamiento y qué información aporta cada una (número de secuencias y de muestras, longitud del alineamiento, proporción de datos faltantes y de gaps, identidad promedio por pares, sitios informativos)?
+>
+> ¿Qué etapas de filtrado aplica el módulo `align` y cuántos alineamientos quedan disponibles al final de cada una? ¿Qué criterio usa Captus para descartar un alineamiento o una secuencia?
+>
+> ¿Cómo cambian la longitud del alineamiento, la proporción de gaps y el número de sitios informativos entre los alineamientos sin filtrar y los recortados (_trimmed_)? ¿Qué se gana y qué se pierde con el recorte?
+>
+> ¿Qué efecto tiene la remoción de parálogos sobre el número de secuencias por alineamiento y sobre el número de muestras representadas en cada locus? ¿En qué loci fue más fuerte este efecto y por qué?
+>
+> ¿Qué relación existe entre la identidad promedio por pares y el número de sitios informativos de un locus? Identifica los loci más conservados y los más variables, y discute para qué escala filogenética (relaciones profundas vs. relaciones entre especies cercanas) resulta más informativo cada tipo.
+>
+> ¿Cuáles loci presentan la mayor proporción de datos faltantes y cuáles muestras están ausentes con mayor frecuencia? ¿Cómo se relacionan estos patrones con los resultados de los pasos de control de calidad, ensamblado y extracción?
+>
+> ¿Hay diferencias en las métricas entre los alineamientos de nucleótidos y los de aminoácidos del mismo locus? ¿Cómo se explican esas diferencias y en qué casos convendría usar uno u otro tipo de matriz?
+>
+> Con base en las métricas del reporte, ¿qué criterios usarías para seleccionar un subconjunto de alineamientos para la inferencia filogenética? Propón umbrales concretos (p. ej. número mínimo de muestras, proporción máxima de datos faltantes, mínimo de sitios informativos) y justifícalos.
+>
+> ¿Cómo esperas que las características de los alineamientos (número de secuencias, datos faltantes, variación) se reflejen en los árboles de genes del paso siguiente?
+
 Además, este paso genera en la carpeta `04_alignments` el archivo `captus-align_astral-pro.tsv`, que corresponde a la tabla de correspondencia secuencias (parálogos) ↔ especies que usaremos más adelante en ASTRAL-Pro 3.
-
-- Usa esta pregunta guía para la presentación y discusión de los resultados del proceso de alineamiento:
-
-> ¿Cómo se evalúa la calidad del alineamiento en los reportes .html?
 
 
 ---
 
-## **3️⃣ Inferencia de árboles de genes con IQ-TREE**
+## **4️. Inferencia de árboles de genes con IQ-TREE**
 
 Para cada uno de los loci alineados, usaremos **IQ-TREE** para inferir árboles filogenéticos.
 
-### **3.1 Bajar el ejecutable de IQ-TREE**
+### **4.1 Bajar el ejecutable de IQ-TREE**
 
 Descarga la versión para Linux desde [http://www.iqtree.org/#download](http://www.iqtree.org/#download), descomprime el archivo y copia el ejecutable `iqtree2` (carpeta `bin`) en la carpeta de trabajo:
 
@@ -232,7 +309,7 @@ Descarga la versión para Linux desde [http://www.iqtree.org/#download](http://w
 !chmod +x iqtree2
 ```
 
-### **3.2 Obtener árboles de genes**
+### **4.2 Obtener árboles de genes**
 
 Con los alineamientos obtenidos para los loci realizar un análisis de inferencia filogenética con la aproximación de Máxima Verosimilitud implementada en `iqtree2`. Dado que este análisis implica realizar repetidamente el mismo proceso en los archivos `.fna` (alineamientos), puede automatizar el proceso mediante un `loop` que está implementado en este [script](https://github.com/gsilvaarias/curso-sistematica-biologica/blob/main/run_iqtree.sh):
 
@@ -262,11 +339,11 @@ Esto generará una nueva carpeta llamada `05_trees` con los archivos de salida d
 
 ---
 
-## **4️⃣ Inferencia del árbol de especies con ASTRAL-Pro 3**
+## **5️. Inferencia del árbol de especies con ASTRAL-Pro 3**
 
 Usaremos `ASTRAL-Pro 3` para construir un **árbol de especies** con soporte basado en frecuencia de cuartetos.
 
-### **4.1. Bajar y compilar `ASTER`**
+### **5.1. Bajar y compilar `ASTER`**
 
 [Accurate Species Tree EstimatoR (`ASTER`)](https://github.com/chaoszhang/ASTER) contiene una familia de algoritmos de optimización para la inferencia de árboles de especies que incluye `ASTRAL-Pro 3`. Las instrucciones de instalación están [aquí](https://github.com/chaoszhang/ASTER?tab=readme-ov-file#installation). En Colab:
 
@@ -276,7 +353,7 @@ Usaremos `ASTRAL-Pro 3` para construir un **árbol de especies** con soporte bas
 !cd ASTER-Linux && make
 ```
 
-### **4.2. Obtener árbol de especies con `ASTRAL-Pro 3`**
+### **5.2. Obtener árbol de especies con `ASTRAL-Pro 3`**
 
 A partir del conjunto de árboles de genes obtenidos con `iqtree2` podemos inferir el árbol de especies. Para esto necesitamos dos archivos de entrada:
 1. Archivo que contenga todos los árboles génicos en formato Newick, obtenidos con IQ-TREE 2.
@@ -289,7 +366,7 @@ Realice el proceso ejecutando este [script](https://github.com/gsilvaarias/curso
 !bash run_astral-pro3.sh
 ```
 
-### **4.3. Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
+### **5.3. Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
 
 Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
 
@@ -308,11 +385,11 @@ Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una 
 
 ---
 
-## **5. Referencias**
+## **6. Referencias**
 
-- Morales-Briones DF, Romoleroux K, Kolář F, Tank DC (2018). Phylogeny and evolution of the Neotropical radiation of *Lachemilla* (Rosaceae): uncovering a history of reticulate evolution and implications for infrageneric classification. New Phytologist. DOI: [https://doi.org/10.1111/nph.15099](https://doi.org/10.1111/nph.15099)
+- Morales-Briones DF, Liston A, Tank DC (2018). Phylogenomic analyses reveal a deep history of hybridization and polyploidy in the Neotropical genus Lachemilla (Rosaceae). New Phytologist 218(4) 1668-1684. DOI: [https://doi.org/10.1111/nph.15099](https://doi.org/10.1111/nph.15099)
 
-- Ortiz EM, Höwener A, Shigita G, Raza M, Maurin O, Zuntini A, Forest F, Baker WJ and Schaefer H (2024). A novel phylogenomics pipeline reveals complex pattern of reticulate evolution in Cucurbitales. bioRxiv. DOI: [https://doi.org/10.1101/2023.10.27.564367](https://doi.org/10.1101/2023.10.27.564367)
+- Ortiz EM, Höwener A, Shigita G, Raza M, Maurin O, Zuntini A, Forest F, Baker WJ & Schaefer H. (2026). A novel phylogenomics pipeline reveals extensive topological conflict in the evolution of the angiosperm order Cucurbitales. Systematic Biology, syag046. DOI: [https://doi.org/10.1093/sysbio/syag046](https://doi.org/10.1093/sysbio/syag046)
 
 - Nguyen L, Schmidt HA, von Haeseler A, Minh BQ (2015). IQ-TREE: a fast and effective stochastic algorithm for estimating maximum-likelihood phylogenies. Molecular Biology and Evolution. DOI: [https://doi.org/10.1093/molbev/msu300](https://doi.org/10.1093/molbev/msu300)
 
