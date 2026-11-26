@@ -28,12 +28,56 @@ Tutoriales y recursos:
 - [Preguntas frecuentes de Colab (límites de uso, recursos, sesiones)](https://research.google.com/colaboratory/faq.html)
 - [Video: Get started with Google Colaboratory](https://www.youtube.com/watch?v=inN8seMm7UI)
 
-Opcional pero recomendado: monta tu Google Drive para conservar los resultados entre sesiones:
+**Opcional pero recomendado**: monta tu Google Drive para conservar los resultados entre sesiones:
 
 ```python
 from google.colab import drive
 drive.mount('/content/drive')
 ```
+
+Colab te pedirá autorizar el acceso a tu cuenta de Google. Tu Drive queda disponible en la ruta /content/drive/MyDrive.
+
+- Ver las carpetas de tu Drive
+
+```python
+!ls /content/drive/MyDrive
+```
+
+- (Opcional) Crear la carpeta de trabajo si aún no existe
+
+```python
+!mkdir -p /content/drive/MyDrive/practica_filogenomica
+```
+
+- Ubicarse en la carpeta de trabajo
+
+```python
+%cd /content/drive/MyDrive/practica_filogenomica
+```
+
+**Importante. Usa `%cd` y no `!cd`:** !cd cambia de directorio solo durante esa línea, mientras que %cd mantiene el cambio para las celdas siguientes. Si el nombre de la carpeta tiene espacios, escribe la ruta entre comillas, por ejemplo %cd "/content/drive/MyDrive/Curso Sistemática/practica".
+
+- Verificar la ubicación y el contenido
+
+```python
+!pwd
+!ls -lh
+```
+
+Ten en cuenta dos cosas:
+
+**Leer y escribir en Drive es más lento que en el disco local de Colab (/content)**. Por eso conviene correr los pasos pesados (descarga, submuestreo, ensamblado) en /content y copiar los resultados a Drive al final. 
+
+- Para copiarlos: 
+
+```python
+!cp -r 02_assemblies /content/drive/MyDrive/practica_filogenomica/
+```
+
+Cada vez que la sesión se reinicie o se desconecte, hay que volver a ejecutar los bloques 1 y 4.
+
+
+
 
 ---
 
@@ -55,7 +99,7 @@ import condacolab
 condacolab.install()
 ```
 
-⚠️ Al terminar, el entorno de ejecución se **reinicia automáticamente** (aparecerá un aviso de que la sesión falló; es normal). Espera a que se reconecte y verifica la instalación:
+Al terminar, el entorno de ejecución se **reinicia automáticamente** (aparecerá un aviso de que la sesión falló; es normal). Espera a que se reconecte y verifica la instalación:
 
 ```python
 import condacolab
@@ -63,7 +107,7 @@ condacolab.check()
 !conda --version
 ```
 
-📌 En Colab no es posible "activar" ambientes de conda de forma persistente entre celdas. Por eso, para ejecutar un programa instalado en un ambiente específico usaremos `conda run -n <ambiente> <comando>`.
+En Colab no es posible "activar" ambientes de conda de forma persistente entre celdas. Por eso, para ejecutar un programa instalado en un ambiente específico usaremos `conda run -n <ambiente> <comando>`.
 
 ---
 
