@@ -55,7 +55,7 @@ Colab te pedirá autorizar el acceso a tu cuenta de Google. Tu Drive queda dispo
 %cd /content/drive/MyDrive/practica_filogenomica
 ```
 
-**Importante. Usa `%cd` y no `!cd`:** !cd cambia de directorio solo durante esa línea, mientras que %cd mantiene el cambio para las celdas siguientes. Si el nombre de la carpeta tiene espacios, escribe la ruta entre comillas, por ejemplo %cd "/content/drive/MyDrive/Curso Sistemática/practica".
+**Importante. Usa `%cd` y no `!cd`:** !cd cambia de directorio solo durante esa línea, mientras que %cd mantiene el cambio para las celdas siguientes. **No uses espacios ni caracteres especiales para los nombres de archivo y carpetas**.
 
 - Verificar la ubicación y el contenido
 
