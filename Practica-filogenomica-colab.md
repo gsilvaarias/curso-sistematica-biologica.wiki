@@ -414,6 +414,36 @@ Realice el proceso ejecutando este [script](https://github.com/gsilvaarias/curso
 
 Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
 
+Puedes hacer la figura del árbol incluyendo los valores de soporte de cuartetos en R con este código:
+
+```r
+if (!require("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+BiocManager::install(c("treeio", "ggtree", "ggimage"))
+
+
+library(treeio)
+library(ggtree)
+library(ggimage)
+
+tree <- read.astral("species_tree.tre")
+
+# root the phylo part directly
+phy <- as.phylo(tree)
+phy_rooted <- root(phy, outgroup = "Ficus_apollinaris", resolve.root = TRUE)
+
+# reattach the ASTRAL data (q1/q2/q3 etc.) by node number
+tree_rooted <- treeio::full_join(as.treedata(phy_rooted), as_tibble(tree), by = "node")
+
+# plot the tree with quartet frequencies on nodes
+pies <- nodepie(as_tibble(tree_rooted), cols = c("q1","q2","q3"))
+ggtree(tree_rooted) %<+% as_tibble(tree_rooted) +
+  geom_tiplab() +
+  geom_inset(pies, width = 0.05, height = 0.05)
+
+```
+
+
 - Usa estas preguntas guía para la presentación y discusión de los resultados del proceso de inferencia del árbol de especies:
 
 > ¿Qué diferencias hay entre las topologías de los árboles de genes y el árbol de especies?
