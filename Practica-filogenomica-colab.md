@@ -181,7 +181,7 @@ Crea el ambiente de conda con la instalación de Captus y todas sus dependencias
 !conda run -n captus captus --version
 ```
 
-El submuestreo debe hacerse **manteniendo el emparejamiento** de las lecturas: cada lectura _forward_ (`R1`) seleccionada debe ir acompañada de su respectiva lectura _reverse_ (`R2`). `reformat.sh` se encarga de esto automáticamente cuando se le entregan los dos archivos del par (`in1=` e `in2=`), de manera que las lecturas seleccionadas se mantienen sincronizadas en los archivos de salida. La opción `samplereadstarget=800000` fija el número de pares de lecturas que queremos conservar.
+El submuestreo debe hacerse **manteniendo el emparejamiento** de las lecturas: cada lectura _forward_ (`R1`) seleccionada debe ir acompañada de su respectiva lectura _reverse_ (`R2`). `reformat.sh` se encarga de esto automáticamente cuando se le entregan los dos archivos del par (`in1=` e `in2=`), de manera que las lecturas seleccionadas se mantienen sincronizadas en los archivos de salida. La opción `samplereadstarget=500000` fija el número de pares de lecturas que queremos conservar.
 
 La siguiente celda guarda los archivos completos en `00_raw_reads_full` (como respaldo) y deja los archivos submuestreados en `00_raw_reads`, que es la carpeta de entrada que usaremos en el paso siguiente:
 
@@ -197,7 +197,7 @@ for R1 in 00_raw_reads_full/*_R1.fq.gz; do
     in2="00_raw_reads_full/${SAMPLE}_R2.fq.gz" \
     out1="00_raw_reads/${SAMPLE}_R1.fq.gz" \
     out2="00_raw_reads/${SAMPLE}_R2.fq.gz" \
-    samplereadstarget=800000 overwrite=t
+    samplereadstarget=500000 overwrite=t
   echo "${SAMPLE}: submuestreo terminado"
 done
 ```
@@ -216,7 +216,7 @@ for FQ in 00_raw_reads/*.fq.gz; do
 done
 ```
 
-📌 Si una muestra tiene menos de 800.000 pares de lecturas, `reformat.sh` entrega todas las lecturas disponibles sin generar error; en ese caso el archivo tendrá menos lecturas que el objetivo. Registra este dato, porque es útil para interpretar los resultados de los pasos siguientes.
+📌 Si una muestra tiene menos de 500.000 pares de lecturas, `reformat.sh` entrega todas las lecturas disponibles sin generar error; en ese caso el archivo tendrá menos lecturas que el objetivo. Registra este dato, porque es útil para interpretar los resultados de los pasos siguientes.
 
 ---
 
