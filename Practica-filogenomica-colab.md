@@ -427,10 +427,10 @@ if (!require("BiocManager", quietly = TRUE))
   install.packages("BiocManager")
 BiocManager::install(c("treeio", "ggtree", "ggimage"))
 
-
 library(treeio)
 library(ggtree)
 library(ggimage)
+library(ggplot2)
 
 tree <- read.astral("species_tree.tre")
 
@@ -443,9 +443,14 @@ tree_rooted <- treeio::full_join(as.treedata(phy_rooted), as_tibble(tree), by = 
 
 # plot the tree with quartet frequencies on nodes
 pies <- nodepie(as_tibble(tree_rooted), cols = c("q1","q2","q3"))
-ggtree(tree_rooted) %<+% as_tibble(tree_rooted) +
+
+p <- ggtree(tree_rooted) %<+% as_tibble(tree_rooted) +
   geom_tiplab() +
   geom_inset(pies, width = 0.05, height = 0.05)
+
+p <- p + xlim(0, max(p$data$x) * 1.4)
+
+ggsave("species_tree.png", plot = p, width = 10, height = 8, dpi = 300, bg = "white")
 
 ```
 
