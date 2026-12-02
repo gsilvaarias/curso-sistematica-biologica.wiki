@@ -414,12 +414,15 @@ Realice el proceso ejecutando este [script](https://github.com/gsilvaarias/curso
 
 Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo con ayuda del siguiente script de R.
 
-En primer lugar debemos activar el uso de R dentro de este cuaderno que está corriendo en un ambiente python
+- En primer lugar debemos activar el uso de R dentro de este cuaderno que está corriendo en un ambiente python e instalar el software necesario:
 
 ```python
 %load_ext rpy2.ipython
+
+!apt-get -qq update
+!DEBIAN_FRONTEND=noninteractive apt-get -qq install -y libmagick++-dev > /dev/null
 ```
-Enseguida hay que identificar el taxon outgroup para enraizar el árbol. Pon el nombre exato del outgroup de tus muestras seleccionadas:
+- Enseguida hay que identificar el taxon outgroup para enraizar el árbol. Pon el nombre exato del outgroup de tus muestras seleccionadas:
 
 ```r
 %%R
@@ -428,12 +431,13 @@ outgroup <- "Genus_species"
 
 ```
 
-Finalmente, ejecuta este código. Este va a generar un archivo llamado `species_tree.png` en la carpeta de trabajo.
+- Finalmente, ejecuta este código. Este va a generar un archivo llamado `species_tree.png` en la carpeta `06_species_tree`.
 
 ```r
 %%R
+# --- Instalación de paquetes ---
+install.packages("magick")
 
-# --- Instalación no interactiva: solo lo que falta, sin actualizar paquetes ya instalados ---
 options(repos = c(CRAN = "https://cloud.r-project.org"))   # evita que pregunte por el mirror de CRAN
 
 if (!requireNamespace("BiocManager", quietly = TRUE))
@@ -452,7 +456,7 @@ suppressPackageStartupMessages({
 })
 
 # --- Árbol ---
-tree <- read.astral("species_tree.tre")
+tree <- read.astral("06_species_tree/species_tree.tre")
 
 # check that the outgroup exists in the tree
 phy <- as.phylo(tree)
@@ -474,7 +478,7 @@ p <- ggtree(tree_rooted) %<+% as_tibble(tree_rooted) +
 p <- p + xlim(0, max(p$data$x) * 1.4)   # extra space so tip labels aren't cut off
 
 # save as PNG
-ggsave("species_tree.png", plot = p, width = 10, height = 8, dpi = 300, bg = "white")
+ggsave("06_species_tree/species_tree.png", plot = p, width = 10, height = 8, dpi = 300, bg = "white")
 
 ```
 
