@@ -416,7 +416,13 @@ Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una 
 
 Puedes hacer la figura del árbol incluyendo los valores de soporte de cuartetos en R con este código:
 
+```python
+%load_ext rpy2.ipython
+```
+
 ```r
+%%R
+
 if (!require("BiocManager", quietly = TRUE))
   install.packages("BiocManager")
 BiocManager::install(c("treeio", "ggtree", "ggimage"))
