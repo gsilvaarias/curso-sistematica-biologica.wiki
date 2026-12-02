@@ -412,44 +412,68 @@ Realice el proceso ejecutando este [script](https://github.com/gsilvaarias/curso
 
 ### **5.3. Visualización del árbol y análisis de los soportes de nodos basado en frecuencia de cuartetos**
 
-Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo a mano o con ayuda de un software (para esta segunda opción describa los procesos y software utilizado).
+Finalmente, dibuja el árbol de especies obtenido e incluye sobre cada nodo una forma de representar los valores de soporte obtenidos en el archivo `freqQuad.csv`. Pueden hacerlo con ayuda del siguiente script de R.
 
-Puedes hacer la figura del árbol incluyendo los valores de soporte de cuartetos en R con este código:
+En primer lugar debemos activar el uso de R dentro de este cuaderno que está corriendo en un ambiente python
 
 ```python
 %load_ext rpy2.ipython
 ```
+Enseguida hay que identificar el taxon outgroup para enraizar el árbol. Pon el nombre exato del outgroup de tus muestras seleccionadas:
+
+```r
+%%R
+# Outgroup name(s): must match the tip labels in species_tree.tre exactly
+outgroup <- "Genus_species"
+
+```
+
+Finalmente, ejecuta este código. Este va a generar un archivo llamado `species_tree.png` en la carpeta de trabajo.
 
 ```r
 %%R
 
-if (!require("BiocManager", quietly = TRUE))
-  install.packages("BiocManager")
-BiocManager::install(c("treeio", "ggtree", "ggimage"))
+# --- Instalación no interactiva: solo lo que falta, sin actualizar paquetes ya instalados ---
+options(repos = c(CRAN = "https://cloud.r-project.org"))   # evita que pregunte por el mirror de CRAN
 
-library(treeio)
-library(ggtree)
-library(ggimage)
-library(ggplot2)
+if (!requireNamespace("BiocManager", quietly = TRUE))
+  install.packages("BiocManager", quiet = TRUE)
 
+pkgs <- c("treeio", "ggtree", "ggimage")
+faltan <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(faltan) > 0)
+  BiocManager::install(faltan, update = FALSE, ask = FALSE, quiet = TRUE)
+
+suppressPackageStartupMessages({
+  library(treeio)
+  library(ggtree)
+  library(ggimage)
+  library(ggplot2)
+})
+
+# --- Árbol ---
 tree <- read.astral("species_tree.tre")
 
-# root the phylo part directly
+# check that the outgroup exists in the tree
 phy <- as.phylo(tree)
-phy_rooted <- root(phy, outgroup = "Ficus_apollinaris", resolve.root = TRUE)
+missing <- setdiff(outgroup, phy$tip.label)
+if (length(missing) > 0) stop("Outgroup not found in tree: ", paste(missing, collapse = ", "))
+
+# root the tree with the outgroup defined above
+phy_rooted <- root(phy, outgroup = outgroup, resolve.root = TRUE)
 
 # reattach the ASTRAL data (q1/q2/q3 etc.) by node number
 tree_rooted <- treeio::full_join(as.treedata(phy_rooted), as_tibble(tree), by = "node")
 
 # plot the tree with quartet frequencies on nodes
-pies <- nodepie(as_tibble(tree_rooted), cols = c("q1","q2","q3"))
-
+pies <- nodepie(as_tibble(tree_rooted), cols = c("q1", "q2", "q3"))
 p <- ggtree(tree_rooted) %<+% as_tibble(tree_rooted) +
   geom_tiplab() +
   geom_inset(pies, width = 0.05, height = 0.05)
 
-p <- p + xlim(0, max(p$data$x) * 1.4)
+p <- p + xlim(0, max(p$data$x) * 1.4)   # extra space so tip labels aren't cut off
 
+# save as PNG
 ggsave("species_tree.png", plot = p, width = 10, height = 8, dpi = 300, bg = "white")
 
 ```
