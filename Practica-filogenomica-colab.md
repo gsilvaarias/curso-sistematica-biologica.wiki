@@ -274,6 +274,118 @@ Como las lecturas ya fueron submuestreadas a 800.000 pares por muestra, esta opc
 > Dado que todas las muestras partieron del mismo número de lecturas, ¿qué otros factores pueden explicar las diferencias observadas en el ensamblado entre muestras?
 
 
+------------------------------------
+### **3.2.1 Obtención de los ensamblados de las especies seleccionadas**
+
+Teniendo en cuenta que los pasos de limpieza y ensamblado son los que más tiempo de cómputo requieren. Por eso, para esta práctica ya se ejecutaron para **32 especies** del estudio de Morales-Briones et al. (2018), con los mismos comandos de las secciones 3.1 y 3.2. Los resultados están en esta carpeta pública de Google Drive:
+
+🔗 [Ensamblados y reportes de la práctica](https://drive.google.com/drive/folders/1XAjLcaR62rca94drYRggnWuBZqPsMY9W?usp=sharing)
+
+La carpeta contiene:
+
+- **Un archivo comprimido por especie** con su ensamblado, con el nombre `[Especie]__captus-asm.tar.gz`.
+- **El reporte de limpieza** (`captus-clean_report.html`) y **el reporte de ensamblado** (`captus-assemble_report.html`) de las 32 especies.
+
+En esta sección vas a **seleccionar 10 especies**, copiar sus ensamblados a Colab y descomprimirlos en la carpeta `02_assemblies`. Esa carpeta es la entrada del módulo `extract` de Captus.
+
+#### **Paso 1. Revisar los reportes de limpieza y ensamblado**
+
+Descarga los dos reportes `.html` desde el enlace y ábrelos en tu navegador. Google Drive no muestra estos archivos correctamente en la vista previa, así que hay que descargarlos. Úsalos para:
+
+- Responder las preguntas guía de las secciones 3.1 y 3.2, concentrándote en las 10 especies que selecciones.
+- Apoyar tu selección de especies: considera la calidad de las lecturas y del ensamblado de cada una, además de su posición en la filogenia del artículo.
+
+#### **Paso 2. Agregar la carpeta a tu Drive**
+
+La carpeta es de acceso libre con el enlace. Aun así, Colab solo puede leer carpetas que estén en **Mi unidad**, así que primero agrega un acceso directo:
+
+1. Abre el [enlace de la carpeta](https://drive.google.com/drive/folders/1XAjLcaR62rca94drYRggnWuBZqPsMY9W?usp=sharing) con la sesión de tu cuenta de Google iniciada. **Debe ser la misma cuenta que usas en Colab**.
+2. Haz clic en el nombre de la carpeta, en la parte superior, y selecciona **Organizar → Agregar acceso directo**.
+3. Elige **Mi unidad** como ubicación.
+
+#### **Paso 3. Montar Drive e indicar dónde están los ensamblados**
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+```
+
+Define la ruta del acceso directo. Si el acceso directo tiene otro nombre en tu Drive, ajústala. Puedes ver el nombre en el panel de archivos de Colab, dentro de `drive/MyDrive`:
+
+```python
+import os
+os.environ['ENSAMBLADOS_DRIVE'] = '/content/drive/MyDrive/02_assemblies'
+%cd /content
+```
+
+Vamos a trabajar en `/content` (el disco local de Colab) y no directamente en Drive, porque leer y escribir allí es mucho más rápido.
+
+#### **Paso 4. Ver las especies disponibles**
+
+```bash
+%%bash
+ls "$ENSAMBLADOS_DRIVE"/*.tar.gz | xargs -n1 basename | sed 's/__captus-asm.tar.gz//'
+echo "Total de especies disponibles: $(ls "$ENSAMBLADOS_DRIVE"/*.tar.gz | wc -l)"
+```
+
+#### **Paso 5. Seleccionar 10 especies**
+
+Escribe los nombres de las 10 especies, uno por línea, exactamente como aparecen en la lista anterior (sin el sufijo `__captus-asm.tar.gz`). La línea `%%writefile` debe ser la primera de la celda:
+
+```python
+%%writefile especies_seleccionadas.txt
+Especie_01
+Especie_02
+Especie_03
+Especie_04
+Especie_05
+Especie_06
+Especie_07
+Especie_08
+Especie_09
+Especie_10
+```
+
+📌 Escoge las 10 especies que vas a incluir en el análisis y no olvides incluir entre estas al menos una que pueda servir como **grupo externo**: la necesitarás para enraizar el árbol de especies al final de la práctica. Justifica tu selección en el informe.
+
+#### **Paso 6. Copiar y descomprimir los ensamblados**
+
+```bash
+%%bash
+mkdir -p 02_assemblies
+
+while read -r SP; do
+  SP=$(echo "$SP" | tr -d '\r')
+  [ -z "$SP" ] && continue
+  F="$ENSAMBLADOS_DRIVE/${SP}__captus-asm.tar.gz"
+  if [ -f "$F" ]; then
+    tar -xzf "$F" -C 02_assemblies
+    echo "${SP}: listo"
+  else
+    echo "${SP}: NO ENCONTRADO, revisa el nombre en especies_seleccionadas.txt"
+  fi
+done < especies_seleccionadas.txt
+```
+
+Cada archivo se descomprime como una carpeta `[Especie]__captus-asm` dentro de `02_assemblies`. Es la misma estructura que habría generado `captus assemble`.
+
+#### **Paso 7. Verificar**
+
+```bash
+%%bash
+echo "Especies en 02_assemblies: $(ls -d 02_assemblies/*__captus-asm | wc -l)"
+ls 02_assemblies
+```
+
+Deben aparecer las 10 especies. Si falta alguna, corrige su nombre en `especies_seleccionadas.txt` y vuelve a ejecutar el paso 6.
+
+Con los ensamblados en `02_assemblies`, continúa con la extracción de genes (sección 3.3). El comando de `captus extract` no cambia.
+
+
+-------------------------------
+
+
+
 ### **3.3 Extracción de genes de interés**
 
 Usamos **Captus extract** para recuperar los genes de interés usando las secuencias de referencia del archivo `target_genes.fa`. 
